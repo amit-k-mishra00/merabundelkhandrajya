@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="Bundelkhand Swarajya">
+  <!-- Bipartite nishan: bhagwa upper, green lower, ugta suraj center -->
+  <rect width="80" height="40" fill="#FF9933"/>
+  <rect y="40" width="80" height="40" fill="#138808"/>
+  <!-- Rising sun straddling the midline -->
+  <g transform="translate(40 40)">
+    <g stroke="#FF9933" stroke-width="2.4" stroke-linecap="round">
+      <path d="M0 -28v6M-20 -20l4.2 4.2M20 -20l-4.2 4.2M-26 -4h6M26 -4h-6"/>
+    </g>
+    <circle r="14" fill="#FF9933"/>
+    <path fill="#138808" d="M-14 2a14 14 0 0 0 28 0H-14z"/>
+    <circle r="7.5" fill="#FFF6E0"/>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+{
+  "framework": null,
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/robots.txt", "destination": "/api/seo?doc=robots" },
+    { "source": "/sitemap.xml", "destination": "/api/seo?doc=sitemap" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/(.*)\\.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(css|js|woff|webp|svg|jpg|jpeg|png|mp4|json|geojson|webmanifest)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400" }
+      ]
+    }
+  ],
+  "functions": {
+    "api/guide.js": { "maxDuration": 60 },
+    "api/vote.js": { "maxDuration": 10 },
+    "api/join.js": { "maxDuration": 10 },
+    "api/missed-call.js": { "maxDuration": 10 },
+    "api/seo.js": { "maxDuration": 10 }
+  }
+}

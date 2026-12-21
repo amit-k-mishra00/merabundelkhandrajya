@@ -1,0 +1,61 @@
+/* बुन्देलखण्ड राज्य निर्माण के लाभ — bhagwa + green brand page */
+.page-labh{background:#071421;color:#eef3f9}
+.page-labh .subhero{
+  background:
+    linear-gradient(180deg,rgba(255,153,51,.22) 0%,transparent 42%),
+    linear-gradient(0deg,rgba(19,136,8,.18) 0%,transparent 38%),
+    linear-gradient(135deg,#0b1c2e,#132a42);
+  padding:clamp(48px,8vw,88px) 0;
+  border-bottom:3px solid transparent;
+  border-image:linear-gradient(90deg,#FF9933 50%,#138808 50%) 1;
+}
+.page-labh .subhero .eyebrow{color:var(--bhagwa,#FF9933)}
+.page-labh .subhero h1{color:#fff;max-width:18ch}
+.page-labh .subhero p{color:#d0dce8;max-width:48ch}
+.labh-main{padding:clamp(36px,6vw,72px) 0 80px}
+.labh-card{
+  max-width:860px;margin:0 auto;padding:clamp(22px,4vw,36px);
+  border-radius:16px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 3px 0 #FF9933, inset 0 -3px 0 #138808;
+}
+.labh-card h2{
+  font-size:clamp(1.5rem,3vw,2.1rem);color:#fff;margin:0 0 8px;
+}
+.labh-card .labh-kicker{
+  margin:0 0 22px;color:#c8f0c4;font-weight:700;font-size:.95rem;
+}
+.labh-list{
+  margin:0;padding:0;list-style:none;display:grid;gap:14px;
+}
+.labh-list li{
+  display:grid;grid-template-columns:auto 1fr;gap:12px 14px;
+  padding:14px 14px 14px 12px;border-radius:12px;
+  background:rgba(7,20,33,.55);border:1px solid rgba(255,255,255,.1);
+}
+.labh-list .n{
+  width:2.1rem;height:2.1rem;border-radius:8px;
+  display:grid;place-items:center;font-weight:800;font-size:.95rem;
+  background:var(--bhagwa,#FF9933);color:#171310;flex-shrink:0;
+}
+.labh-list li:nth-child(even) .n{background:var(--swaraj-green,#138808);color:#fff}
+.labh-list p{margin:0;color:#e8eef5;line-height:1.65;font-size:1.02rem}
+.labh-slogans{
+  margin-top:28px;padding:20px 18px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,153,51,.16),rgba(19,136,8,.16));
+  border:1px solid rgba(255,153,51,.35);
+}
+.labh-slogans p{
+  margin:0 0 14px;font-family:Eczar,serif;font-weight:700;
+  font-size:clamp(1.15rem,2.4vw,1.45rem);line-height:1.45;color:#fff8ec;
+}
+.labh-slogans p:last-of-type{margin-bottom:0}
+.labh-jai{
+  margin-top:18px;font-family:Eczar,serif;font-weight:700;
+  font-size:clamp(1.4rem,3vw,1.9rem);color:var(--bhagwa,#FF9933);
+}
+.labh-credit{
+  margin-top:10px;color:#9dff9a;font-weight:700;letter-spacing:.02em;
+}
+.labh-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.page-labh footer{border-top:1px solid rgba(255,255,255,.08)}

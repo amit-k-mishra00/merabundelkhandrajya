@@ -1,0 +1,127 @@
+/* Bundelkhand jagrookta campaign — soil, stamp, social */
+/* Reveal is progressive enhancement: visible by default if JS never marks .is-in */
+.reveal{opacity:1;transform:none}
+html.js-reveal .reveal{opacity:0;transform:translateY(16px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+html.js-reveal .reveal.is-in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  html.js-reveal .reveal{opacity:1;transform:none;transition:none}
+}
+
+/* Subpage hero */
+.page-sub .subhero{position:relative;isolation:isolate;padding:clamp(56px,8vw,96px) 0 clamp(48px,6vw,72px);background:#14110e;overflow:hidden}
+.page-sub .subhero:after{content:"";position:absolute;inset:0;background:url(assets/grit.png);opacity:.1;pointer-events:none}
+.subhero-inner{position:relative;max-width:720px}
+.subhero h1{font-size:clamp(2.6rem,5.2vw,4.8rem);color:var(--cream);margin:12px 0 16px;line-height:1.12}
+.subhero p{font-size:clamp(1.08rem,1.4vw,1.28rem);color:#e8d8c6;max-width:40ch;line-height:1.6}
+.history-subhero{background:#1a1410 url(assets/fort-dusk.webp) right center/cover}
+.history-subhero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#110d0bf2 0%,#110d0be0 42%,#110d0a66 72%,#110d0a33 100%);z-index:0}
+.history-subhero .subhero-inner{z-index:1}
+.page-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:48px;padding-top:32px;border-top:1px solid var(--dline,rgba(255,241,215,.18))}
+
+/* Jagrookta band on home */
+.jagrook{position:relative;isolation:isolate;padding:clamp(64px,7vw,112px) 0;background:#120e0b;overflow:hidden}
+body.page-home .jagrook{
+  background:linear-gradient(180deg,#F7F4EF 0%,#EEF6F0 100%);
+}
+.jagrook:before{content:"";position:absolute;inset:0;background:url(assets/grit.png);opacity:.08;pointer-events:none}
+body.page-home .jagrook:before{opacity:.04}
+.jagrook-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,6vw,64px);align-items:center}
+.jagrook .eyebrow{color:var(--ember)}
+.jagrook h2{margin:12px 0 16px;color:var(--cream);font-size:clamp(2.2rem,4vw,3.6rem)}
+body.page-home .jagrook h2{color:var(--navy,#0B1F33)}
+.jagrook h2 em{color:var(--ember)}
+.jagrook-lead{color:#e8d8c6;font-size:1.14rem;max-width:42ch;line-height:1.7}
+body.page-home .jagrook-lead{color:#3f4a56}
+.jagrook-points{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:16px;max-width:44ch}
+.jagrook-points li{display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:start;padding:16px 0;border-top:1px solid var(--hair)}
+body.page-home .jagrook-points li{border-top-color:rgba(11,31,51,.1)}
+.jagrook-points b{font:700 1.6rem/1 var(--font);color:var(--ember);font-variant-numeric:tabular-nums}
+.jagrook-points p{margin:0;color:#dbc7b4;line-height:1.55}
+body.page-home .jagrook-points p{color:#3f4a56}
+.jagrook-points strong{display:block;color:var(--cream);font:700 1.2rem/1.35 var(--font);margin-bottom:4px}
+body.page-home .jagrook-points strong{color:var(--navy,#0B1F33)}
+body.page-home .jagrook[data-sec]::before{background:rgba(11,31,51,.08);color:var(--navy,#0B1F33)}
+.film-frame{position:relative;border-radius:12px;overflow:hidden;outline:1px solid var(--hair);background:#0c0a08;aspect-ratio:16/10}
+.film-frame video{width:100%;height:100%;object-fit:cover;display:block}
+.film-caption{position:absolute;left:0;right:0;bottom:0;padding:48px 20px 16px;background:linear-gradient(transparent,#100c09f0);color:#f3e6d0;font-size:.9rem}
+.film-caption strong{display:block;font:700 1.2rem/1.3 var(--font);color:var(--cream);margin-bottom:4px}
+
+/* Maati muhar — viral stamp like a grassroots seal */
+.muhar{background:var(--paper);color:var(--ink);padding:clamp(64px,6vw,104px) 0;position:relative}
+.muhar:before{content:"";position:absolute;bottom:calc(100% - 1px);left:0;width:100%;height:18px;background:url(assets/edge.svg) repeat-x bottom/800px 18px}
+.muhar-row{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(28px,5vw,56px);align-items:center}
+.muhar-seal{margin:0;text-align:center}
+.muhar-seal img{width:min(100%,340px);height:auto;border-radius:50%;outline:1px solid rgba(75,50,36,.18);box-shadow:0 12px 40px rgba(23,13,9,.16);animation:stamp-in 700ms var(--ease) both}
+.muhar-seal figcaption{margin-top:16px;color:#6c5a49;font-size:.95rem}
+@keyframes stamp-in{from{opacity:0;transform:scale(.92) rotate(-4deg)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.muhar-seal img{animation:none}}
+.muhar .eyebrow{color:var(--rust)}
+.muhar h2{margin:8px 0 16px;font-size:clamp(2.2rem,3.8vw,3.4rem)}
+.muhar h2 em{color:var(--rust)}
+.muhar-copy{color:#4a3b30;font-size:1.12rem;max-width:40ch;line-height:1.7}
+.muhar-steps{display:grid;gap:0;margin:28px 0;max-width:440px}
+.muhar-steps div{display:grid;grid-template-columns:36px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--ink-hair);align-items:start}
+.muhar-steps span{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:#efe0c1;color:var(--rust);font:700 1rem/1 var(--font)}
+.muhar-steps p{margin:0;color:#4a3b30;line-height:1.5}
+.muhar-steps strong{display:block;font:700 1.08rem/1.3 var(--font);color:var(--ink);margin-bottom:2px}
+.muhar-actions,.muhar-story-row,.story-share-row,.story-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.muhar-story-hint{margin:10px 0 0;color:#6c5a49;font-size:.9rem;max-width:42ch}
+.story-prachar-row{margin-bottom:8px}
+/* Official-style brand story CTAs — filled logos + readable on cream AND dark */
+.btn.story-ig,.prachar.story-ig{
+  background:linear-gradient(135deg,#f58529 0%,#dd2a7b 52%,#8134af 100%);
+  color:#fff!important;border-color:transparent;
+}
+.btn.story-fb,.prachar.story-fb{
+  background:#1877f2;color:#fff!important;border-color:transparent;
+}
+.btn.story-ig:hover,.prachar.story-ig:hover{filter:brightness(1.06)}
+.btn.story-fb:hover,.prachar.story-fb:hover{background:#166fe5;color:#fff!important}
+.btn.story-ig svg,.btn.story-fb svg,
+.prachar.story-ig svg,.prachar.story-fb svg{fill:#fff;stroke:none}
+
+/* Social first strip — warm cream campaign default */
+.social-band{
+  padding:clamp(48px,5vw,80px) 0;
+  background:linear-gradient(180deg,#FFFEF9 0%,#F7F4EF 100%);
+  border-block:1px solid rgba(11,31,51,.1);
+}
+.social-band .wrap{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.social-band h2{font-size:clamp(1.8rem,3vw,2.6rem);color:var(--navy,#0B1F33);margin:0 0 8px}
+.social-band p{margin:0;color:#3f4a56;max-width:42ch}
+.social-band .prachar-row{min-width:min(100%,360px)}
+.social-band--cream .wrap{grid-template-columns:1fr;gap:20px;align-items:start}
+.social-band--cream .prachar-row{min-width:0;max-width:36rem}
+
+/* Manifesto page */
+.manifesto-page{padding:clamp(48px,5vw,80px) 0 clamp(72px,7vw,112px)}
+.manifesto-wrap{max-width:960px}
+.manifesto-block{margin-bottom:40px;padding-bottom:32px;border-bottom:1px solid var(--ink-hair)}
+.stamp-label{display:inline-block;color:var(--rust);font-weight:700;margin-bottom:12px}
+.manifesto-block h2{font-size:clamp(1.9rem,3.2vw,2.8rem);margin-bottom:16px;color:#3f2214}
+.manifesto-block p{color:#4a3b30;font-size:1.12rem;line-height:1.75;max-width:62ch}
+.manifesto-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:40px}
+.manifesto-grid article{padding:24px 20px;border-top:1px solid var(--ink-hair)}
+.manifesto-grid article:nth-child(odd){border-right:1px solid var(--ink-hair);padding-right:28px}
+.manifesto-grid article:nth-child(even){padding-left:28px}
+.manifesto-grid h3{font-size:1.36rem;color:var(--rust);margin-bottom:8px}
+.manifesto-grid p{color:#4a3b30;line-height:1.65;margin:0}
+.manifesto-note{padding:28px 32px;background:#efe0c1;border:1px solid rgba(75,50,36,.16);border-radius:12px;margin-bottom:36px}
+.manifesto-note strong{display:block;font:700 1.4rem/1.3 var(--font);color:var(--rust);margin-bottom:8px}
+.manifesto-note p{margin:0;color:#4a3b30;line-height:1.7;max-width:60ch}
+.manifesto-cta{display:flex;flex-wrap:wrap;gap:12px}
+.manifesto-cta .btn{width:auto}
+
+@media(max-width:950px){
+.jagrook-grid,.muhar-row,.social-band .wrap{grid-template-columns:1fr;gap:28px}
+.film-frame{max-width:640px}
+.manifesto-grid{grid-template-columns:1fr}
+.manifesto-grid article:nth-child(odd){border-right:0;padding-right:0}
+.manifesto-grid article:nth-child(even){padding-left:0}
+}
+@media(max-width:730px){
+.jagrook,.muhar{padding:48px 0 56px}
+.muhar-seal img{width:min(72vw,260px)}
+.manifesto-note{padding:24px 20px}
+.social-band .prachar-row{grid-template-columns:1fr 1fr}
+}

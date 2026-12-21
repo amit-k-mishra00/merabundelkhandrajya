@@ -1,0 +1,20 @@
+{
+  "name": "बुंदेलखण्ड स्वराज्य",
+  "short_name": "बुंदेलखण्ड",
+  "description": "बुंदेलखंड राज्य निर्माण का जनआंदोलन।",
+  "lang": "hi",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F4EF",
+  "theme_color": "#F7F4EF",
+  "icons": [
+    {
+      "src": "assets/mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

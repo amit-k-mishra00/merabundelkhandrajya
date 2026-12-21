@@ -1,0 +1,393 @@
+{
+  "titleHi": "बुन्देलखण्ड की प्रसिद्ध जगहें",
+  "titleEn": "Famous places of Bundelkhand",
+  "note": "Proposed UP+MP package region as shown on this site (14 districts after Niwari 2018). Final boundaries are not notified. Every reel slide uses a unique full-bleed photograph.",
+  "sources": [
+    "public/knowledge.js (placeEntries, historyEntries)",
+    "public/app.js (district hiTagline)",
+    "public/data/map-districts-meta.json"
+  ],
+  "districts": [
+    {
+      "id": "jalaun",
+      "nameHi": "जालौन",
+      "nameEn": "Jalaun",
+      "state": "उत्तर प्रदेश",
+      "stateEn": "Uttar Pradesh",
+      "famous": [
+        {
+          "titleHi": "कालपी का हाथ का काग़ज़",
+          "titleEn": "Kalpi handmade paper",
+          "note": "स्थानीय कारीगरी — knowledge placeEntries / culture note",
+          "confidence": "high"
+        },
+        {
+          "titleHi": "खेती और ग्रामीण अंचल",
+          "titleEn": "Farming landscape",
+          "note": "सामान्य पहचान; अलग स्मारक नाम invent नहीं",
+          "confidence": "general"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/places/jalaun-kalpi-paper.jpg",
+        "primaryFamousIndex": 0,
+        "ken": "kb-zoom-in"
+      }
+    },
+    {
+      "id": "hamirpur",
+      "nameHi": "हमीरपुर",
+      "nameEn": "Hamirpur",
+      "state": "उत्तर प्रदेश",
+      "stateEn": "Uttar Pradesh",
+      "famous": [
+        {
+          "titleHi": "बेतवा–यमुना संगम क्षेत्र",
+          "titleEn": "Betwa–Yamuna confluence area",
+          "note": "हमीरपुर के पास बेतवा यमुना में मिलती है",
+          "confidence": "high"
+        },
+        {
+          "titleHi": "केन–बेतवा · सिंचाई संदर्भ",
+          "titleEn": "Ken–Betwa irrigation context",
+          "note": "साइट टैगलाइन / नदी परियोजना संदर्भ",
+          "confidence": "general"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/betwa.webp",
+        "primaryFamousIndex": 0,
+        "ken": "kb-pan-right"
+      }
+    },
+    {
+      "id": "jhansi",
+      "nameHi": "झाँसी",
+      "nameEn": "Jhansi",
+      "state": "उत्तर प्रदेश",
+      "stateEn": "Uttar Pradesh",
+      "famous": [
+        {
+          "titleHi": "झाँसी का किला",
+          "titleEn": "Jhansi Fort",
+          "note": "1857 · रानी लक्ष्मीबाई नेतृत्व (historyEntries)",
+          "confidence": "high"
+        },
+        {
+          "titleHi": "रानी महल",
+          "titleEn": "Rani Mahal",
+          "note": "लक्ष्मीबाई स्मृति — placeEntries",
+          "confidence": "high"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/fort-dusk.webp",
+        "primaryFamousIndex": 0,
+        "ken": "kb-zoom-in"
+      }
+    },
+    {
+      "id": "mahoba",
+      "nameHi": "महोबा",
+      "nameEn": "Mahoba",
+      "state": "उत्तर प्रदेश",
+      "stateEn": "Uttar Pradesh",
+      "famous": [
+        {
+          "titleHi": "आल्हा–ऊदल",
+          "titleEn": "Alha–Udal folk epic",
+          "note": "लोकगाथा / बुन्देली स्मृति",
+          "confidence": "high"
+        },
+        {
+          "titleHi": "कीरत सागर",
+          "titleEn": "Kiratsagar",
+          "note": "चन्देलकालीन तालाब (विजय/मदन सागर भी)",
+          "confidence": "high"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/places/mahoba-kiratsagar.jpg",
+        "primaryFamousIndex": 1,
+        "ken": "kb-zoom-out"
+      }
+    },
+    {
+      "id": "banda",
+      "nameHi": "बाँदा",
+      "nameEn": "Banda",
+      "state": "उत्तर प्रदेश",
+      "stateEn": "Uttar Pradesh",
+      "famous": [
+        {
+          "titleHi": "कालिंजर का किला",
+          "titleEn": "Kalinjar Fort",
+          "note": "चन्देल स्थापत्य · पहाड़ी किला",
+          "confidence": "high"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/places/banda-kalinjar.jpg",
+        "primaryFamousIndex": 0,
+        "ken": "kb-pan-left"
+      }
+    },
+    {
+      "id": "chitrakoot",
+      "nameHi": "चित्रकूट",
+      "nameEn": "Chitrakoot",
+      "state": "उत्तर प्रदेश",
+      "stateEn": "Uttar Pradesh",
+      "famous": [
+        {
+          "titleHi": "रामघाट · मन्दाकिनी",
+          "titleEn": "Ramghat on Mandakini",
+          "note": "placeEntries — रामघाट की सीढ़ियाँ",
+          "confidence": "high"
+        },
+        {
+          "titleHi": "श्रद्धा और वनस्थली",
+          "titleEn": "Pilgrimage / forestland",
+          "note": "साइट टैगलाइन; अतिरिक्त मंदिर-नाम invent नहीं",
+          "confidence": "general"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/places/chitrakoot-ramghat.jpg",
+        "primaryFamousIndex": 0,
+        "ken": "kb-zoom-in"
+      }
+    },
+    {
+      "id": "lalitpur",
+      "nameHi": "ललितपुर",
+      "nameEn": "Lalitpur",
+      "state": "उत्तर प्रदेश",
+      "stateEn": "Uttar Pradesh",
+      "famous": [
+        {
+          "titleHi": "देवगढ़ · दशावतार मंदिर",
+          "titleEn": "Deogarh Dashavatara temple",
+          "note": "गुप्तकालीन शिल्प + जैन मंदिर",
+          "confidence": "high"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/places/lalitpur-deogarh.jpg",
+        "primaryFamousIndex": 0,
+        "ken": "kb-pan-right"
+      }
+    },
+    {
+      "id": "datia",
+      "nameHi": "दतिया",
+      "nameEn": "Datia",
+      "state": "मध्य प्रदेश",
+      "stateEn": "Madhya Pradesh",
+      "famous": [
+        {
+          "titleHi": "सात मंज़िला महल",
+          "titleEn": "Seven-storey palace (Bir Singh Dev)",
+          "note": "वीर सिंह देव · बुन्देला महल / भित्तिचित्र — knowledge.js",
+          "confidence": "high"
+        },
+        {
+          "titleHi": "पीताम्बरा पीठ",
+          "titleEn": "Peetambra Peeth",
+          "note": "साइट knowledge में विस्तृत नहीं — to verify before promoting as primary",
+          "confidence": "to_verify"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/places/datia-palace.jpg",
+        "primaryFamousIndex": 0,
+        "ken": "kb-pan-right"
+      }
+    },
+    {
+      "id": "niwari",
+      "nameHi": "निवाड़ी",
+      "nameEn": "Niwari",
+      "state": "मध्य प्रदेश",
+      "stateEn": "Madhya Pradesh",
+      "famous": [
+        {
+          "titleHi": "ओरछा राजमहल / किला",
+          "titleEn": "Orchha fort–palace complex",
+          "note": "रुद्र प्रताप · बेतवा किनारे बसावट",
+          "confidence": "high"
+        },
+        {
+          "titleHi": "ओरछा की छतरियाँ और मंदिर",
+          "titleEn": "Orchha cenotaphs and temples",
+          "note": "बुन्देला धरोहर",
+          "confidence": "high"
+        },
+        {
+          "titleHi": "बेतवा किनारे ओरछा",
+          "titleEn": "Orchha on the Betwa",
+          "note": "placeEntries",
+          "confidence": "high"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/orchha-aerial.jpg",
+        "primaryFamousIndex": 0,
+        "ken": "kb-zoom-out"
+      }
+    },
+    {
+      "id": "tikamgarh",
+      "nameHi": "टीकमगढ़",
+      "nameEn": "Tikamgarh",
+      "state": "मध्य प्रदेश",
+      "stateEn": "Madhya Pradesh",
+      "famous": [
+        {
+          "titleHi": "कुण्डेश्वर",
+          "titleEn": "Kundeshwar",
+          "note": "मंदिर + केशव साहित्य संस्थान · जमड़ार नदी",
+          "confidence": "high"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/places/tikamgarh-kundeshwar.jpg",
+        "primaryFamousIndex": 0,
+        "ken": "kb-zoom-in"
+      }
+    },
+    {
+      "id": "chhatarpur",
+      "nameHi": "छतरपुर",
+      "nameEn": "Chhatarpur",
+      "state": "मध्य प्रदेश",
+      "stateEn": "Madhya Pradesh",
+      "famous": [
+        {
+          "titleHi": "खजुराहो मंदिर समूह",
+          "titleEn": "Khajuraho temple group",
+          "note": "यूनेस्को · चन्देल हिन्दू/जैन मंदिर",
+          "confidence": "high"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/places/chhatarpur-khajuraho.jpg",
+        "primaryFamousIndex": 0,
+        "ken": "kb-pan-left"
+      }
+    },
+    {
+      "id": "panna",
+      "nameHi": "पन्ना",
+      "nameEn": "Panna",
+      "state": "मध्य प्रदेश",
+      "stateEn": "Madhya Pradesh",
+      "famous": [
+        {
+          "titleHi": "केन नदी और पन्ना के जंगल",
+          "titleEn": "Ken River and Panna forests",
+          "note": "बाघ आवास · placeEntries",
+          "confidence": "high"
+        },
+        {
+          "titleHi": "हीरा · छत्रसाल स्मृति",
+          "titleEn": "Diamonds / Chhatrasal heritage",
+          "note": "टैगलाइन + historyEntries संदर्भ",
+          "confidence": "general"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/places/panna-ken-forest.jpg",
+        "primaryFamousIndex": 0,
+        "ken": "kb-zoom-out"
+      }
+    },
+    {
+      "id": "damoh",
+      "nameHi": "दमोह",
+      "nameEn": "Damoh",
+      "state": "मध्य प्रदेश",
+      "stateEn": "Madhya Pradesh",
+      "famous": [
+        {
+          "titleHi": "सिंगौरगढ़ का किला",
+          "titleEn": "Singorgarh Fort",
+          "note": "गोंड स्मृति · रानी दुर्गावती संदर्भ",
+          "confidence": "high"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/places/damoh-singorgarh.jpg",
+        "primaryFamousIndex": 0,
+        "ken": "kb-pan-right"
+      }
+    },
+    {
+      "id": "sagar",
+      "nameHi": "सागर",
+      "nameEn": "Sagar",
+      "state": "मध्य प्रदेश",
+      "stateEn": "Madhya Pradesh",
+      "famous": [
+        {
+          "titleHi": "लाखा बंजारा झील",
+          "titleEn": "Lakha Banjara Lake",
+          "note": "नगर की पहचान — placeEntries",
+          "confidence": "high"
+        },
+        {
+          "titleHi": "शिक्षा नगर",
+          "titleEn": "Education town identity",
+          "note": "साइट टैगलाइन",
+          "confidence": "general"
+        }
+      ],
+      "reel": {
+        "mode": "photo",
+        "src": "assets/places/sagar-lakha-banjara.jpg",
+        "primaryFamousIndex": 0,
+        "ken": "kb-zoom-in"
+      }
+    }
+  ],
+  "extraPhotoSlides": [
+    {
+      "districtId": "niwari",
+      "src": "assets/heritage.webp",
+      "famousIndex": 1,
+      "ken": "kb-pan-left",
+      "note": "Orchha cenotaphs/temples only — unique to Niwari"
+    }
+  ],
+  "photoOwnership": {
+    "assets/fort-dusk.webp": "jhansi",
+    "assets/orchha-aerial.jpg": "niwari",
+    "assets/heritage.webp": "niwari",
+    "assets/betwa.webp": "hamirpur",
+    "assets/places/jalaun-kalpi-paper.jpg": "jalaun",
+    "assets/places/mahoba-kiratsagar.jpg": "mahoba",
+    "assets/places/banda-kalinjar.jpg": "banda",
+    "assets/places/chitrakoot-ramghat.jpg": "chitrakoot",
+    "assets/places/lalitpur-deogarh.jpg": "lalitpur",
+    "assets/places/datia-palace.jpg": "datia",
+    "assets/places/tikamgarh-kundeshwar.jpg": "tikamgarh",
+    "assets/places/chhatarpur-khajuraho.jpg": "chhatarpur",
+    "assets/places/panna-ken-forest.jpg": "panna",
+    "assets/places/damoh-singorgarh.jpg": "damoh",
+    "assets/places/sagar-lakha-banjara.jpg": "sagar",
+    "note": "Every district has a unique full-bleed photo. Zero branded name-only cards."
+  }
+}

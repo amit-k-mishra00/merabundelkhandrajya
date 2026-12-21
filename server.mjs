@@ -1,0 +1,126 @@
+/**
+ * Local combined server: static public/ + /api/vote + /api/join + /api/missed-call + /api/guide.
+ * Production uses Vercel api/*.js. Never bind 8000.
+ */
+import http from 'node:http'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { handleSeo } from './api/seo.js'
+
+const root = path.dirname(fileURLToPath(import.meta.url))
+const pub = path.join(root, 'public')
+const PORT = Number(process.env.PORT || 8080)
+
+const mime = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.geojson': 'application/geo+json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.mp4': 'video/mp4',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.woff': 'font/woff',
+  '.txt': 'text/plain; charset=utf-8',
+  '.ico': 'image/x-icon'
+}
+
+function send(res, status, body, headers = {}) {
+  res.writeHead(status, headers)
+  res.end(body)
+}
+
+function json(res, status, data) {
+  send(res, status, JSON.stringify(data), {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store'
+  })
+}
+
+async function readBody(req) {
+  const chunks = []
+  for await (const chunk of req) chunks.push(chunk)
+  const raw = Buffer.concat(chunks).toString('utf8')
+  if (!raw) return {}
+  return JSON.parse(raw)
+}
+
+function wrap(req, pathname) {
+  const wrapped = {
+    method: req.method,
+    headers: req.headers,
+    socket: req.socket,
+    url: pathname + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''),
+    body: undefined
+  }
+  wrapped.load = async () => {
+    try { wrapped.body = await readBody(req); return true }
+    catch { wrapped.body = null; return false }
+  }
+  return wrapped
+}
+
+const voteMod = await import(pathToFileURL(path.join(root, 'api', 'vote.js')).href)
+const joinMod = await import(pathToFileURL(path.join(root, 'api', 'join.js')).href)
+const missedMod = await import(pathToFileURL(path.join(root, 'api', 'missed-call.js')).href)
+let guideMod
+try {
+  guideMod = await import(pathToFileURL(path.join(root, 'api', 'guide.js')).href)
+} catch {
+  guideMod = null
+}
+
+const server = http.createServer(async (req, res) => {
+  const host = req.headers.host || 'localhost:' + PORT
+  let url
+  try { url = new URL(req.url, 'http://' + host) }
+  catch { return send(res, 400, 'bad url'); }
+
+  if (url.pathname === '/api/vote') {
+    const wrapped = wrap(req, url.pathname)
+    if (req.method === 'POST' && !(await wrapped.load())) return json(res, 400, { error: 'json' })
+    return voteMod.default(wrapped, res)
+  }
+  if (url.pathname === '/api/join') {
+    const wrapped = wrap(req, url.pathname)
+    if (req.method === 'POST' && !(await wrapped.load())) return json(res, 400, { error: 'json' })
+    return joinMod.default(wrapped, res)
+  }
+  if (url.pathname === '/api/missed-call') {
+    const wrapped = wrap(req, url.pathname)
+    if (req.method === 'POST' && !(await wrapped.load())) return json(res, 400, { error: 'json' })
+    return missedMod.default(wrapped, res)
+  }
+  if (url.pathname === '/robots.txt' || url.pathname === '/sitemap.xml') {
+    return handleSeo({ method: req.method, headers: req.headers, url: url.pathname }, res)
+  }
+  if (url.pathname === '/api/guide' && guideMod) {
+    const wrapped = wrap(req, url.pathname)
+    if (req.method === 'POST' && !(await wrapped.load())) return json(res, 400, { error: 'json' })
+    return guideMod.default(wrapped, res)
+  }
+
+  let file = decodeURIComponent(url.pathname)
+  if (file === '/') file = '/index.html'
+  const target = path.normalize(path.join(pub, file))
+  if (!target.startsWith(pub)) return send(res, 403, 'forbidden')
+  fs.stat(target, (err, st) => {
+    if (err || !st.isFile()) return send(res, 404, 'not found')
+    const ext = path.extname(target).toLowerCase()
+    const type = mime[ext] || 'application/octet-stream'
+    const cache = ext === '.html'
+      ? 'public, max-age=0, must-revalidate'
+      : 'public, max-age=86400'
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': cache })
+    fs.createReadStream(target).pipe(res)
+  })
+})
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log('Bundelkhand live http://localhost:' + PORT)
+})

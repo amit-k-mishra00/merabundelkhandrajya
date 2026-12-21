@@ -1,0 +1,255 @@
+/* Interactive India → Bundelkhand map showcase */
+.bk-map-section{
+  --bk-navy:#0b1c2e;
+  --bk-navy-2:#0f2840;
+  --bk-orange:#ff641f;
+  --bk-orange-bright:#ff7a3d;
+  --bk-orange-soft:rgba(255,100,31,.55);
+  --bk-mp:#3ecae8;
+  --bk-mp-deep:#1a9cb8;
+  --bk-mp-soft:rgba(62,202,232,.5);
+  --bk-slate:#162636;
+  --bk-slate-edge:rgba(120,145,175,.22);
+  --bk-label:#f7f4ef;
+  background:linear-gradient(165deg,var(--bk-navy),var(--bk-navy-2) 55%,#071018);
+  color:var(--bk-label);
+  padding-block:clamp(56px,6vw,100px);
+}
+.bk-map-section .eyebrow{color:var(--bk-orange);margin-bottom:12px}
+.bk-map-layout{
+  display:grid;
+  gap:clamp(20px,3.5vw,36px);
+  grid-template-columns:minmax(260px,.68fr) minmax(0,1.62fr);
+  align-items:stretch;
+}
+.bk-map-stage{
+  position:relative;
+  border-radius:20px;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse 85% 70% at 50% 42%,rgba(255,100,31,.07),transparent 65%),
+    linear-gradient(180deg,#0a1520 0%,#060e16 100%);
+  box-shadow:
+    0 28px 70px rgba(0,0,0,.5),
+    inset 0 0 0 1px rgba(255,255,255,.08),
+    inset 0 1px 0 rgba(255,255,255,.04);
+  min-height:clamp(420px,52vh,580px);
+  aspect-ratio:5/4;
+  touch-action:none;
+}
+.bk-map-stage:fullscreen{
+  aspect-ratio:auto;
+  min-height:100vh;
+  border-radius:0;
+}
+.bk-map-stage svg{
+  display:block;
+  width:100%;
+  height:100%;
+  cursor:grab;
+}
+.bk-map-stage svg.is-panning{cursor:grabbing}
+
+/* Rest of India — muted slate */
+.bk-map-stage .state-path{
+  fill:var(--bk-slate);
+  stroke:var(--bk-slate-edge);
+  stroke-width:.4;
+  vector-effect:non-scaling-stroke;
+  transition:opacity .45s ease,fill .35s;
+}
+.bk-map-stage.is-overview .state-path{opacity:1}
+
+/* Bundelkhand districts — legible UP orange / MP teal */
+.bk-map-stage .district-path{
+  fill:rgba(255,100,31,.52);
+  stroke:rgba(255,180,120,.85);
+  stroke-width:.7;
+  vector-effect:non-scaling-stroke;
+  cursor:pointer;
+  transition:fill .22s,stroke .22s,filter .22s,opacity .35s;
+}
+.bk-map-stage .district-path[data-state="MP"]{
+  fill:rgba(62,202,232,.48);
+  stroke:rgba(160,235,255,.9);
+}
+.bk-map-stage .district-path[data-state="MP"]:hover,
+.bk-map-stage .district-path[data-state="MP"]:focus-visible{
+  fill:rgba(62,202,232,.78);
+  stroke:#fff;
+  filter:drop-shadow(0 0 10px var(--bk-mp-soft));
+}
+.bk-map-stage .district-path[data-state="MP"].is-active,
+.bk-map-stage .district-path[data-state="MP"].is-seq{
+  fill:rgba(62,202,232,.85);
+  stroke:#fff;
+  filter:drop-shadow(0 0 12px var(--bk-mp-soft));
+}
+.bk-map-stage .district-path:hover,
+.bk-map-stage .district-path:focus-visible{
+  fill:rgba(255,120,50,.82);
+  stroke:#fff;
+  outline:none;
+  filter:drop-shadow(0 0 10px var(--bk-orange-soft));
+}
+.bk-map-stage .district-path.is-active{
+  fill:rgba(255,100,31,.88);
+  stroke:#fff;
+  stroke-width:.9;
+  filter:drop-shadow(0 0 14px var(--bk-orange-soft));
+}
+.bk-map-stage .district-path.is-seq{
+  fill:rgba(255,100,31,.92);
+  stroke:#fff;
+  animation:bk-district-pop .85s ease;
+}
+.bk-map-stage:not(.is-revealed) .district-path{
+  opacity:0;
+  pointer-events:none;
+}
+.bk-map-stage.is-revealed .district-path{
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* Region outline */
+.bk-map-stage .region-glow{
+  fill:none;
+  stroke:var(--bk-orange-bright);
+  stroke-width:2;
+  vector-effect:non-scaling-stroke;
+  opacity:.9;
+  filter:drop-shadow(0 0 8px var(--bk-orange)) drop-shadow(0 0 18px rgba(255,100,31,.45));
+}
+.bk-map-stage:not(.reduce-motion) .region-glow.is-on{
+  animation:bk-glow-pulse 2.4s ease-in-out infinite;
+}
+
+/* Labels: hidden until hover, active, or sequence */
+.bk-map-label{
+  font:700 clamp(12px,1.5vw,16px) 'Noto Sans Devanagari',Noto,sans-serif;
+  fill:#fff;
+  paint-order:stroke fill;
+  stroke:rgba(6,14,22,.92);
+  stroke-width:4px;
+  stroke-linejoin:round;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .2s ease;
+}
+.bk-map-label.is-on{opacity:1}
+
+.bk-map-title-overlay{
+  position:absolute;
+  inset:auto 14px 14px 14px;
+  pointer-events:none;
+  font:700 clamp(13px,2vw,18px) Noto,sans-serif;
+  text-align:center;
+  color:var(--bk-label);
+  text-shadow:0 2px 20px rgba(0,0,0,.9);
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity .6s,transform .6s;
+}
+.bk-map-stage.is-final .bk-map-title-overlay{
+  opacity:1;
+  transform:none;
+}
+
+.bk-map-toolbar{
+  position:absolute;
+  top:12px;
+  right:12px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  z-index:2;
+}
+.bk-map-toolbar button{
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(11,28,46,.82);
+  color:#fff;
+  border-radius:10px;
+  min-width:40px;
+  min-height:40px;
+  padding:8px 12px;
+  font:inherit;
+  font-size:.88rem;
+  font-weight:600;
+  cursor:pointer;
+  backdrop-filter:blur(8px);
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+  transition:border-color .2s,background .2s,transform .15s;
+}
+.bk-map-toolbar button:hover,
+.bk-map-toolbar button:focus-visible{
+  border-color:var(--bk-orange);
+  background:rgba(20,45,70,.92);
+  outline:2px solid var(--bk-orange);
+  outline-offset:2px;
+}
+.bk-map-toolbar button:active{transform:scale(.96)}
+
+.bk-map-side{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.bk-map-side h2{margin:.2em 0 .6em}
+.bk-map-side p{color:rgba(247,244,239,.82);line-height:1.7}
+.bk-map-panel{
+  margin-top:16px;
+  padding:16px 18px;
+  border-radius:12px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+  min-height:120px;
+}
+.bk-map-panel h3{margin:0 0 8px;font-size:1.1rem;color:var(--bk-orange)}
+.bk-map-panel .state-tag{font-size:.85rem;opacity:.8;margin-bottom:8px}
+.bk-map-panel p{margin:0;font-size:.95rem;line-height:1.65}
+.bk-map-legend{
+  display:flex;
+  gap:18px;
+  flex-wrap:wrap;
+  margin-top:14px;
+  font-size:.9rem;
+}
+.bk-map-legend span{display:inline-flex;align-items:center;gap:8px}
+.bk-map-legend span::before{
+  content:'';
+  display:block;
+  width:14px;
+  height:14px;
+  border-radius:3px;
+  flex-shrink:0;
+  box-shadow:0 0 8px rgba(0,0,0,.35);
+}
+.bk-map-legend .up::before{background:linear-gradient(135deg,#ff641f,#ff8a45)}
+.bk-map-legend .mp::before{background:linear-gradient(135deg,var(--bk-mp-deep),var(--bk-mp))}
+.bk-map-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.bk-map-actions .btn{background:var(--bk-orange);border-color:transparent;color:#1a0f08}
+.bk-map-actions .ink{color:var(--bk-label);border-color:rgba(255,255,255,.25)}
+
+@keyframes bk-glow-pulse{
+  0%,100%{stroke-opacity:.65;filter:drop-shadow(0 0 6px var(--bk-orange)) drop-shadow(0 0 12px rgba(255,100,31,.35))}
+  50%{stroke-opacity:1;filter:drop-shadow(0 0 12px var(--bk-orange)) drop-shadow(0 0 24px rgba(255,100,31,.55))}
+}
+@keyframes bk-district-pop{
+  0%{transform:scale(1)}
+  40%{transform:scale(1.025)}
+  100%{transform:scale(1)}
+}
+
+@media (max-width:900px){
+  .bk-map-layout{grid-template-columns:1fr}
+  .bk-map-stage{
+    order:-1;
+    min-height:clamp(360px,58vw,480px);
+    aspect-ratio:4/3;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .bk-map-stage:not(.reduce-motion) .region-glow.is-on{animation:none}
+  .bk-map-stage .district-path.is-seq{animation:none}
+}

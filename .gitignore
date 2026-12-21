@@ -1,0 +1,31 @@
+# Dependencies and secrets
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel
+
+# Local supporter data (phone numbers). Never publish.
+data/votes.json
+data/join.json
+data/missed-calls.json
+data/*.tmp
+
+# Working copies, screenshots, and the old bundle
+_backup_phase1/
+tmp-screens/
+design-references/
+*.zip
+
+# Unused masters. The site plays public/assets/jagrookta-opt.mp4 (~2.4 MB).
+public/assets/jagrookta.mp4
+public/assets/hero-bundelkhand-state.jpg
+public/assets/hero-bundelkhand-state.webp
+public/assets/bundelkhand-state-mock-clean.jpg
+public/images/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

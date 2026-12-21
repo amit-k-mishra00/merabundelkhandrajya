@@ -1,0 +1,217 @@
+/* Design refs 1–7 — Bundelkhand Swarajya visual system (v=21) */
+
+/* ——— REF1: Cinematic hero shell (motion owned by premium-fx) ——— */
+.state-hero.is-cinematic{
+  min-height:100svh;
+  justify-content:flex-end;
+}
+.state-hero.is-cinematic .state-hero-body{
+  max-width:1200px;
+}
+.state-hero.is-cinematic .state-hero-copy{
+  max-width:min(44rem,94%);
+  text-align:left;
+}
+
+/* Soft cream nav over hero — not a black void */
+body.page-home header.site-head.is-over-hero{
+  background:rgba(247,244,239,.72);
+  border-bottom-color:transparent;
+  box-shadow:none;
+}
+body.page-home header.site-head.is-over-hero .bar{
+  background:linear-gradient(180deg,rgba(247,244,239,.55),transparent);
+}
+body.page-home header.site-head:not(.is-over-hero){
+  background:rgba(247,244,239,.96);
+  border-bottom:1px solid rgba(11,31,51,.1);
+  box-shadow:0 6px 20px rgba(11,31,51,.08);
+}
+
+/* ——— REF2: Numbered section architecture 01–16 ——— */
+.section-index{
+  position:sticky;top:calc(var(--head,80px) + 4px);z-index:30;
+  display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;
+  padding:8px 0;margin:0;background:rgba(247,244,239,.92);
+  border-bottom:1px solid rgba(11,31,51,.08);backdrop-filter:blur(8px);
+}
+.section-index a{
+  flex:0 0 auto;padding:6px 10px;border-radius:999px;
+  font:700 .78rem/1 Noto,Arial,sans-serif;color:#0B1F33;
+  border:1px solid rgba(11,31,51,.14);background:#fff;white-space:nowrap;
+}
+.section-index a:hover,.section-index a[aria-current=true]{
+  background:var(--ember,#FF641F);border-color:transparent;color:#170e08;
+}
+.section-index .wrap{display:flex;gap:6px;width:100%}
+[data-sec]::before{
+  content:attr(data-sec);
+  display:inline-block;margin:0 0 10px;padding:4px 10px;
+  border-radius:6px;background:rgba(11,31,51,.08);color:var(--navy,#0B1F33);
+  font:700 .75rem/1 Noto,Arial,sans-serif;letter-spacing:.06em;
+}
+.section-janmat[data-sec]::before,
+.jagrook[data-sec]::before,
+.voice[data-sec]::before,
+.muhar[data-sec]::before,
+.bk-map-section[data-sec]::before{background:rgba(255,255,255,.12);color:#ffb48a}
+body.page-home .section-janmat[data-sec]::before,
+body.page-home .jagrook[data-sec]::before,
+body.page-home .andolan-brief[data-sec]::before,
+body.page-home .bk-map-section[data-sec]::before{
+  background:rgba(11,31,51,.08);color:var(--navy,#0B1F33);
+}
+/* Do not stamp "00" on the cinematic places-reel cover */
+.state-hero[data-sec]::before{display:none!important}
+
+/* ——— REF3: Premium timeline ——— */
+#events.is-drawn{
+  position:relative;padding-left:1.2rem;
+}
+#events.is-drawn::before{
+  content:"";position:absolute;left:1.35rem;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--ember,#FF641F),rgba(15,107,76,.5),transparent);
+  transform-origin:top;animation:lineDraw 1.1s ease both;
+}
+@keyframes lineDraw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){#events.is-drawn::before{animation:none}}
+.history-node{
+  position:relative;margin:0 0 14px;opacity:0;transform:translateY(12px);
+  transition:opacity .45s ease,transform .45s ease;
+}
+.history-node.is-in{opacity:1;transform:none}
+.history-node summary{
+  display:grid;grid-template-columns:48px minmax(0,24%) 1fr;gap:12px;align-items:center;
+  cursor:pointer;list-style:none;
+}
+.history-node summary::-webkit-details-marker{display:none}
+.history-portrait{
+  width:48px;height:48px;border-radius:50%;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 30%,#ffb48a,var(--ember,#FF641F) 55%,#0B1F33);
+  color:#fff;font:700 .85rem/1 Eczar,serif;
+  box-shadow:0 0 0 3px rgba(247,244,239,.9),0 6px 16px rgba(0,0,0,.25);
+}
+.history-node[open] .history-portrait{box-shadow:0 0 0 3px var(--ember,#FF641F),0 8px 20px rgba(0,0,0,.3)}
+#eras{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+#eras button{
+  padding:8px 14px;border-radius:999px;border:1px solid rgba(248,231,219,.28);
+  background:rgba(16,14,13,.55);color:#fff3e3;font-weight:700;cursor:pointer;
+}
+#eras button[aria-pressed=true]{background:var(--ember,#FF641F);color:#170e08;border-color:transparent}
+.page-sub #eras button{background:#fff;color:#0B1F33;border-color:rgba(11,31,51,.18)}
+.page-sub #eras button[aria-pressed=true]{background:var(--ember,#FF641F);color:#170e08}
+
+/* ——— REF4: Priorities & pledges photo cards ——— */
+.priorities{
+  padding:clamp(56px,8vw,100px) 0;
+  background:
+    linear-gradient(180deg,rgba(11,31,51,.88),rgba(11,31,51,.78)),
+    url(assets/movement.webp) center/cover fixed;
+  color:#fff;
+}
+body.page-home .priorities{
+  background:transparent;
+  color:var(--navy,#0B1F33);
+}
+.priorities .eyebrow{color:#ffb48a}
+.priorities h2{color:#fff;font:700 clamp(1.8rem,3.5vw,3rem)/1.15 Eczar,serif;margin:0 0 12px}
+.priorities .lead{color:#e4ecf5;max-width:52ch}
+body.page-home .priorities .eyebrow{color:var(--bhagwa-deep,#E67A00)}
+body.page-home .priorities h2{color:var(--navy,#0B1F33)}
+body.page-home .priorities .lead{color:#3f4a56}
+.pledge-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:18px;margin-top:28px;
+}
+.pledge-card{
+  display:flex;flex-direction:column;min-height:100%;
+  background:#fff;color:#1a120c;border-radius:0;overflow:hidden;
+  box-shadow:0 16px 40px rgba(0,0,0,.28);
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+.pledge-card:hover{transform:translateY(-4px);box-shadow:0 22px 48px rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:reduce){.pledge-card:hover{transform:none}}
+.pledge-card .ph{
+  aspect-ratio:16/10;background:#0B1F33 center/cover no-repeat;
+}
+.pledge-card .band{
+  padding:14px 16px;font:700 1.05rem/1.2 Noto,Arial,sans-serif;color:#fff;letter-spacing:.02em;
+}
+.pledge-card .band.edu{background:#0F6B4C}
+.pledge-card .band.health{background:#0B1F33}
+.pledge-card .band.agri{background:#E67A00}
+.pledge-card .band.jobs{background:#FF641F;color:#170e08}
+.pledge-card .band.water{background:#0B5C06}
+.pledge-card .band.infra{background:#132a42}
+.pledge-card .band.tourism{background:#8B4513}
+.pledge-card .band.enter{background:#B45309}
+.pledge-card .body{padding:14px 16px 18px;flex:1;display:flex;flex-direction:column;gap:10px;background:#F7F4EF}
+.pledge-card .body p{margin:0;font-size:.95rem;line-height:1.5;color:#3a2e24}
+.pledge-card .body a{margin-top:auto;font-weight:700;color:var(--ember,#FF641F)}
+@media(max-width:1100px){.pledge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pledge-grid{grid-template-columns:1fr}}
+
+/* ——— REF5: Voting dashboard ——— */
+.poll-widget{
+  padding:20px;border-radius:16px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 12px 32px rgba(0,0,0,.18);
+}
+.page-janmat .poll-widget{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#eef3f9;
+}
+.poll-dash-head{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;
+}
+.poll-status{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  font:700 .75rem/1 Noto,Arial,sans-serif;background:rgba(15,107,76,.18);color:#0F6B4C;
+}
+.poll-status.is-closed{background:rgba(11,31,51,.1);color:#445}
+.poll-bar-row{margin-bottom:12px}
+.poll-bar-track{height:12px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.poll-bar-fill{height:100%;border-radius:999px;min-width:2px;transition:width .5s ease}
+.poll-bar-fill.is-yes{background:linear-gradient(90deg,#0F6B4C,#138808)}
+.poll-bar-fill.is-no{background:linear-gradient(90deg,#E67A00,#FF641F)}
+.poll-bar-fill.is-later,.poll-bar-fill.is-abstain{background:linear-gradient(90deg,#6b7c8f,#8aa0b4)}
+.poll-stats-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px;
+}
+.poll-stat{
+  padding:12px;border-radius:12px;background:rgba(255,255,255,.07);text-align:center;
+}
+.poll-stat strong{display:block;font:700 1.35rem/1 Eczar,serif;color:var(--ember,#FF641F)}
+.poll-stat span{font-size:.78rem;opacity:.85}
+.janmat-group{margin:28px 0}
+.janmat-dash-grid{display:grid;gap:18px}
+@media(min-width:900px){
+  .janmat-dash-grid{grid-template-columns:1.2fr .8fr}
+}
+
+/* ——— REF6: Map polish ——— */
+.bk-map-stage{
+  box-shadow:0 20px 60px rgba(0,0,0,.35);
+  border:1px solid rgba(255,255,255,.12);
+}
+.bk-map-panel{border-left:3px solid var(--ember,#FF641F)}
+
+/* ——— REF7: District poster hover / studio ——— */
+#poster .poster-preview-wrap img,
+#preview{
+  transition:transform .35s ease,box-shadow .35s ease;
+  box-shadow:0 12px 40px rgba(0,0,0,.35);
+}
+#poster .poster-preview-wrap:hover img,
+#preview:hover{transform:scale(1.02)}
+.district-tagline{font-size:.9rem;color:#c5b8ae;margin-top:6px}
+
+/* Brand truncation fix */
+.brand span{overflow:visible;white-space:normal;line-height:1.15}
+.brand small{display:block;letter-spacing:.04em}
+
+/* Demand band after hero — not crowding cinematic fold */
+.demand-band{background:var(--warm,#F7F4EF);padding:28px 0 8px}
+.demand-band-grid{display:grid;grid-template-columns:minmax(240px,.85fr) 1.15fr;gap:20px;align-items:start}
+@media(max-width:900px){.demand-band-grid{grid-template-columns:1fr}.issue-strip{width:100%}}
+.issue-strip{width:100%;margin:0}
