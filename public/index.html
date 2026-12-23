@@ -6,6 +6,8 @@
 <link rel="stylesheet" href="site-lock.css">
 <script src="site-lock-config.js"></script>
 <script src="site-lock.js"></script>
+<link rel="stylesheet" href="opening-film.css">
+<script src="opening-film.js" defer></script>
 <title>बुंदेलखण्ड जनता पार्टी | Bundelkhand Janta Party</title>
 <meta name="description" content="एक संकल्प अपने स्वराज्य के निर्माण का! अलग बुन्देलखण्ड राज्य की माँग, पानी, खेती, रोज़गार और अपने फ़ैसलों की बात।">
 <meta name="guide-api" content="/api/guide">
@@ -22,12 +24,14 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="edition.css">
 <link rel="stylesheet" href="alekh.css?v=2">
+<link rel="stylesheet" href="janmat.css">
 <script src="knowledge.js" defer></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=story4" defer></script>
 <script src="edition.js" defer></script>
 <script src="settings.js" defer></script>
 <script src="media.js" defer></script>
 <script src="guide.js" defer></script>
+<script src="vote.js" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -38,7 +42,9 @@
 <symbol id="note" viewBox="0 0 24 24"><path d="M9 18V5l12-3v13M9 9l12-3"/><ellipse cx="5.7" cy="18.8" rx="3.3" ry="2.7"/><ellipse cx="17.7" cy="15.8" rx="3.3" ry="2.7"/></symbol>
 <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5q0-2 2-2h9a2 2 0 0 1 2 1.6"/></symbol>
 <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
-<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol></svg>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="wa" viewBox="0 0 24 24"><path d="M12 3.2A8.3 8.3 0 0 0 4.8 16L4 20.4l4.5-.8A8.3 8.3 0 1 0 12 3.2Z"/><path d="M9.1 8.7c.2-.4.4-.5.7-.5h.5c.2 0 .3.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.4c-.1.2 0 .3.1.5.4.7 1 1.3 1.7 1.7.2.1.3.1.5 0l.4-.4c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.5-.5.7s-1.1.3-1.9.1c-1.7-.4-3.3-1.7-4.4-3.2-.8-1.1-1.1-2.2-.9-3 .1-.4.4-.8.5-1Z"/></symbol>
+<symbol id="ig" viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></symbol></svg>
 <a class="skip" href="#home">सीधे मुख्य भाग पर जाएँ</a>
 <header><div class="bar wrap">
 <a class="brand" href="#home"><img src="assets/mark.svg" alt="" width="62" height="62"><span>बुंदेलखण्ड जनता पार्टी<small lang="en">Bundelkhand Janta Party</small></span></a>
@@ -50,6 +56,7 @@
 <a href="#history">इतिहास</a>
 <a href="#region">अपने ज़िले</a>
 <a href="#path">राज्य निर्माण</a>
+<a href="#janmat">जनमत</a>
 <a href="#song">जनगीत</a>
 <a href="#answers">सवाल-जवाब</a>
 </nav>
@@ -66,6 +73,7 @@
 <p>एक संकल्प अपने स्वराज्य के निर्माण का!</p>
 <div class="actions">
 <button class="btn" data-popup="poster"><svg><use href="#horn"/></svg>आवाज़ उठाएँ</button>
+<a href="#janmat" class="btn secondary">अपनी राय दें</a>
 <a href="#history" class="btn secondary"><svg><use href="#book"/></svg>इतिहास जानें</a>
 </div></div>
 <div id="stories" class="stories" role="region" aria-label="बुन्देलखण्ड के ज़मीनी सवाल" aria-roledescription="स्लाइड शो">
@@ -214,7 +222,7 @@
 </div>
 <figure>
 <div class="illustrated-map">
-<img src="assets/bundelkhand-map-vikram.jpg" width="545" height="385" alt="बुन्देलखण्ड के ज़िलों का चित्रित नक्शा">
+<img src="assets/bundelkhand-map.svg?v=4" width="920" height="740" alt="बुन्देलखण्ड के ज़िलों का डिजिटल नक्शा">
 <p class="illustrated-map-caption">बुन्देलखण्ड के ज़िले</p>
 </div>
 <div id="locator" role="group" aria-label="बुन्देलखण्ड क्षेत्र के ज़िला मुख्यालयों की एक दूसरे से अनुमानित दिशा दिखाता सांकेतिक नक्शा"></div>
@@ -227,6 +235,14 @@
 <article><h3>संसद में विधेयक</h3><p>विचार देने का समय बीतने के बाद राष्ट्रपति की सिफ़ारिश से विधेयक संसद में पेश हो सकता है। दोनों सदनों से पारित होने और राष्ट्रपति की स्वीकृति के बाद क़ानून बनता है।</p></article>
 <article><h3>बँटवारे की शर्तें</h3><p>नई व्यवस्था में प्रतिनिधित्व, कर्मचारी, सम्पत्ति, क़र्ज़ और साझा नदियों के प्रबन्धन का ब्योरा चाहिए। सार्वजनिक वित्तीय अध्ययन से खर्च का अनुमान लगेगा।</p></article></div>
 <a class="ink" href="https://www.indiacode.nic.in/bitstream/123456789/16124/1/the_constitution_of_india.pdf?fm=pdf#page=23" target="_blank" rel="noopener">भारत का संविधान · अनुच्छेद 3, 4 और 111</a></div></section>
+<section class="paper section-janmat" id="janmat" aria-labelledby="janmat-title">
+<div class="wrap janmat-home">
+<div class="heading"><h2 id="janmat-title">अपनी <em>राय</em> दें</h2></div>
+<p class="lead">राज्य निर्माण पर अपनी राय दर्ज करें। यह चुनाव आयोग का मतदान नहीं — केवल जनराय।</p>
+<div class="janmat-feature" data-poll-widget="statehood"></div>
+<p class="janmat-more-wrap"><a class="btn" href="janmat.html">सभी सर्वे देखें</a></p>
+</div>
+</section>
 <section class="song" id="song"><div class="wrap song-row">
 <div class="intro"><div class="eyebrow">आंदोलन का जनगीत</div><h2>बुन्देलखण्ड<br><span>पुकारे</span></h2>
 <p>एक ही माटी, दो दरबार,<br>अपना राज्य, अपना अधिकार!</p>
@@ -250,7 +266,7 @@
 <details><summary>मैं अपनी बात कैसे रख सकता हूँ?</summary><p>ग्रामसभा या वार्ड की बैठक में अपने मोहल्ले का एक मुद्दा उठाएँ। अपने प्रतिनिधि से लिखित रूप में पूछें कि कितना बजट मिला और काम कब पूरा होगा। आप शांतिपूर्ण राज्य निर्माण की माँग का <button class="inline" data-popup="poster">पोस्टर भी बना सकते हैं</button>।</p></details></div>
 </div></section>
 </main>
-<footer><nav class="footnav wrap" aria-label="अन्य अनुभाग"><a href="#introduction">परिचय</a><a href="#alekh">आलेख</a><a href="rajya-kyon.html">पूरे आलेख</a><a href="#history">इतिहास</a><a href="#culture">लोकजीवन</a><a href="#region">ज़िले</a><a href="#pledge">संकल्प</a><a href="#song">जनगीत</a><a href="itihaas.html">इतिहास पेज</a><a href="labh.html">लाभ</a><a href="ghoshna.html">घोषणा पत्र</a><a href="janmat.html">जनमत</a><button data-popup="letter">पत्र लिखें</button></nav><div class="wrap"><a class="brand" href="#home"><img src="assets/mark.svg" alt="" width="62" height="62"><span>बुंदेलखण्ड जनता पार्टी<small lang="en">Bundelkhand Janta Party</small></span></a>
+<footer><nav class="footnav wrap" aria-label="अन्य अनुभाग"><a href="#introduction">परिचय</a><a href="#alekh">आलेख</a><a href="rajya-kyon.html">पूरे आलेख</a><a href="#history">इतिहास</a><a href="#culture">लोकजीवन</a><a href="#region">ज़िले</a><a href="#pledge">संकल्प</a><a href="#janmat">जनमत</a><a href="#song">जनगीत</a><a href="itihaas.html">इतिहास पेज</a><a href="labh.html">लाभ</a><a href="ghoshna.html">घोषणा पत्र</a><a href="janmat.html">सभी सर्वे</a><button data-popup="letter">पत्र लिखें</button></nav><div class="wrap"><a class="brand" href="#home"><img src="assets/mark.svg" alt="" width="62" height="62"><span>बुंदेलखण्ड जनता पार्टी<small lang="en">Bundelkhand Janta Party</small></span></a>
 <p>एक संकल्प अपने स्वराज्य के निर्माण का!</p>
 <button class="btn secondary" data-popup="share-box"><svg><use href="#share"/></svg>साझा करें</button></div></footer>
 
@@ -270,9 +286,18 @@
 <h2 id="share-title">आवाज़ आगे बढ़ाएँ</h2>
 <p>अपनी माटी, अपना राज्य!<br>एक संकल्प अपने स्वराज्य के निर्माण का!</p>
 <button class="btn" id="share-device" hidden><svg><use href="#share"/></svg>साझा करें</button>
-<a class="btn" id="whatsapp" target="_blank" rel="noopener">WhatsApp पर भेजें</a>
+<a class="btn js-whatsapp" id="whatsapp" data-home-share="1" target="_blank" rel="noopener">WhatsApp पर भेजें</a>
+<button type="button" class="btn secondary js-instagram-story" id="instagram-story"><svg><use href="#ig"/></svg>स्टोरी में शेयर करें</button>
 <button class="btn secondary" id="copy-link"><svg><use href="#copy"/></svg>लिंक कॉपी करें</button>
-<p class="fine">साझा करने से पहले अपना संदेश जाँच लें।</p>
+<p class="fine">स्टोरी में शेयर करने पर पोस्टर तैयार होता है। लिंक और हैशटैग चित्र पर लिखे हैं। Instagram खुलता है; स्टोरी आप खुद जोड़कर पुष्टि करते हैं।</p>
+</dialog>
+<dialog id="story-box" aria-labelledby="story-share-title"><button class="close" aria-label="बंद करें"><svg><use href="#close"/></svg></button>
+<h2 id="story-share-title">Instagram स्टोरी</h2>
+<p id="story-share-lead">यह पोस्टर स्टोरी के लिए तैयार है। लिंक और हैशटैग चित्र पर लिखे हैं। Instagram में अपने खाते पर स्टोरी जोड़ें और पुष्टि करें।</p>
+<img id="story-preview" src="assets/bundelkhand-story-poster.jpg" width="1080" height="1920" alt="बुन्देलखण्ड अभियान पोस्टर: अपनी माटी, अपना राज्य, लिंक और हैशटैग">
+<a class="btn" id="story-download" href="assets/bundelkhand-story-poster.jpg" download="Bundelkhand-Janta-Party-Story.jpg"><svg><use href="#save"/></svg>पोस्टर डाउनलोड करें</a>
+<a class="btn secondary" id="story-open-ig" href="https://www.instagram.com/" target="_blank" rel="noopener"><svg><use href="#ig"/></svg>Instagram खोलें</a>
+<p class="fine" id="story-share-note">वेबसाइट आपके Instagram खाते पर स्टोरी अपने आप नहीं डाल सकती। बटन Instagram की ओर ले जाता है। स्टोरी आप अनुमति देकर पोस्ट करते हैं।</p>
 </dialog>
 <div class="toast" aria-live="polite"></div>
 </body></html>

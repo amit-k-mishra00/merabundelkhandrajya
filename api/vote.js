@@ -21,13 +21,13 @@ const POLL_CATALOG = {
     status: 'open',
     closesAt: '2027-12-31T23:59:59.000Z',
     question: {
-      hi: 'क्या आप बुंदेलखंड राज्य निर्माण के पक्ष में हैं???',
-      en: 'Kya aap Bundelkhand rajya nirman ke paksh me hai???'
+      hi: 'क्या आप बुंदेलखंड राज्य निर्माण के पक्ष में हैं?',
+      en: 'Do you support the formation of Bundelkhand state?'
     },
     options: [
-      { id: 'yes', hi: 'Yes — हाँ, आंदोलन का समर्थन', en: 'Yes — I support the aandolan' },
-      { id: 'no', hi: 'No — नहीं', en: 'No' },
-      { id: 'later', hi: 'No comment — कोई टिप्पणी नहीं', en: 'No comment' }
+      { id: 'yes', hi: 'हाँ — राज्य निर्माण का समर्थन', en: 'Yes — I support statehood' },
+      { id: 'no', hi: 'नहीं', en: 'No' },
+      { id: 'later', hi: 'कोई टिप्पणी नहीं', en: 'No comment' }
     ]
   },
   development: {
@@ -217,8 +217,8 @@ function publicPoll(pollId, store) {
     counts,
     total,
     disclaimer: {
-      hi: 'बटन क्लिक करके अपनी राय दर्ज करें — यह आवाज़ रिकॉर्डिंग नहीं है। हाँ = बुंदेलखण्ड स्वराज्य आंदोलन का समर्थन। चुनाव आयोग का मतदान नहीं।',
-      en: 'Click a button to record your stance — not a voice recording. Yes = support for the Bundelkhand Swarajya aandolan. Not an Election Commission vote.'
+      hi: 'एक विकल्प चुनकर अपनी राय दर्ज करें। यह चुनाव आयोग का मतदान नहीं है।',
+      en: 'Choose one option and record your opinion. This is not an Election Commission vote.'
     }
   }
 }
@@ -245,15 +245,16 @@ function handleLegacyPost(req, res, store) {
   const rawChoice = String(body.choice || '')
   if (!SUPPORT_CHOICES.includes(rawChoice)) return json(res, 400, { error: 'choice' })
   const choice = normalizeChoice(rawChoice)
-  const mobile = normalizeMobile(body.mobile || body.phone || '')
-  if (!mobile) return json(res, 400, { error: 'mobile', message: 'valid 10-digit Indian mobile required' })
+  const rawMobile = String(body.mobile || body.phone || '').trim()
+  const mobile = rawMobile ? normalizeMobile(rawMobile) : null
+  if (rawMobile && !mobile) return json(res, 400, { error: 'mobile', message: 'valid 10-digit Indian mobile required' })
   const name = String(body.name || '').trim().slice(0, 60)
   const district = String(body.district || '').trim().slice(0, 40)
   const key = clientKey(req)
-  const mHash = mobileHash(mobile)
+  const mHash = mobile ? mobileHash(mobile) : null
 
   for (const v of Object.values(store.voters)) {
-    if (v && v.mobileHash === mHash) {
+    if (mHash && v && v.mobileHash === mHash) {
       const yours = normalizeChoice(v.choice)
       return json(res, 200, { ...publicCounts(store), already: true, yours })
     }
@@ -266,14 +267,16 @@ function handleLegacyPost(req, res, store) {
   store[choice] += 1
   store.voters[key] = {
     choice,
-    mobileHash: mHash,
     at: new Date().toISOString(),
     district: district || undefined,
     name: name || undefined,
     named: Boolean(name)
   }
   // Keep mobile in file for campaign contact (legacy). Not returned in GET.
-  if (mobile) store.voters[key].mobile = mobile
+  if (mobile) {
+    store.voters[key].mobileHash = mHash
+    store.voters[key].mobile = mobile
+  }
   save(store)
   return json(res, 200, { ...publicCounts(store), already: false, yours: choice })
 }
@@ -287,15 +290,18 @@ function handlePollPost(req, res, store, pollId) {
   const body = parseBody(req)
   const choice = String(body.choice || '')
   if (!meta.options.some(o => o.id === choice)) return json(res, 400, { error: 'choice' })
-  const mobile = normalizeMobile(body.mobile || body.phone || '')
-  if (!mobile) return json(res, 400, { error: 'mobile', message: 'valid 10-digit Indian mobile required' })
+  const rawMobile = String(body.mobile || body.phone || '').trim()
+  const mobile = rawMobile ? normalizeMobile(rawMobile) : null
+  if (rawMobile && !mobile) return json(res, 400, { error: 'mobile', message: 'valid 10-digit Indian mobile required' })
   const name = String(body.name || '').trim().slice(0, 60)
   const key = clientKey(req)
-  const mHash = mobileHash(mobile)
+  const mHash = mobile ? mobileHash(mobile) : null
   const poll = ensurePollStore(store, pollId)
 
   const existingByKey = poll.voters[key]
-  const existingByMobile = Object.values(poll.voters).find(v => v && v.mobileHash === mHash)
+  const existingByMobile = mHash
+    ? Object.values(poll.voters).find(v => v && v.mobileHash === mHash)
+    : null
   if (existingByKey || existingByMobile) {
     const yours = (existingByKey || existingByMobile).choice
     return json(res, 200, { ...publicPoll(pollId, store), already: true, yours })
@@ -304,11 +310,13 @@ function handlePollPost(req, res, store, pollId) {
   poll.counts[choice] = (poll.counts[choice] | 0) + 1
   poll.voters[key] = {
     choice,
-    mobileHash: mHash,
-    mobile, // campaign contact — never returned on public GET
     at: new Date().toISOString(),
     named: Boolean(name),
     name: name || undefined
+  }
+  if (mobile) {
+    poll.voters[key].mobileHash = mHash
+    poll.voters[key].mobile = mobile // campaign contact — never returned on public GET
   }
   // Yes on statehood poll = aandolan support tally + contact lead
   if (pollId === 'statehood' && choice === 'yes') {
@@ -316,12 +324,14 @@ function handlePollPost(req, res, store, pollId) {
     if (!store.voters[key]) {
       store.voters[key] = {
         choice: 'yes',
-        mobileHash: mHash,
-        mobile,
         at: new Date().toISOString(),
         name: name || undefined,
         named: Boolean(name),
         fromPoll: 'statehood'
+      }
+      if (mobile) {
+        store.voters[key].mobileHash = mHash
+        store.voters[key].mobile = mobile
       }
     }
   } else if (pollId === 'statehood' && (choice === 'no' || choice === 'later')) {

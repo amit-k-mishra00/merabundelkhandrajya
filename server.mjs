@@ -24,7 +24,9 @@ const mime = {
   '.jpeg': 'image/jpeg',
   '.woff': 'font/woff',
   '.txt': 'text/plain; charset=utf-8',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg'
 }
 
 function send(res, status, body, headers = {}) {
@@ -125,7 +127,40 @@ const server = http.createServer(async (req, res) => {
     if (err || !st.isFile()) return send(res, 404, 'not found')
     const type = mime[path.extname(target).toLowerCase()] || 'application/octet-stream'
     const isHtml = path.extname(target).toLowerCase() === '.html'
-    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': isHtml ? 'no-store' : 'public, max-age=0' })
+    const cache = isHtml ? 'no-store' : 'public, max-age=0'
+    const range = req.headers.range
+    if (range) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range)
+      if (!match) {
+        res.writeHead(416, { 'Content-Range': 'bytes */' + st.size })
+        return res.end()
+      }
+      let start = match[1] ? Number(match[1]) : 0
+      let end = match[2] ? Number(match[2]) : st.size - 1
+      if (!match[1] && match[2]) {
+        start = Math.max(st.size - Number(match[2]), 0)
+        end = st.size - 1
+      }
+      if (start >= st.size || end >= st.size || start > end) {
+        res.writeHead(416, { 'Content-Range': 'bytes */' + st.size })
+        return res.end()
+      }
+      res.writeHead(206, {
+        'Content-Type': type,
+        'Cache-Control': cache,
+        'Accept-Ranges': 'bytes',
+        'Content-Range': 'bytes ' + start + '-' + end + '/' + st.size,
+        'Content-Length': end - start + 1
+      })
+      fs.createReadStream(target, { start, end }).pipe(res)
+      return
+    }
+    res.writeHead(200, {
+      'Content-Type': type,
+      'Cache-Control': cache,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': st.size
+    })
     fs.createReadStream(target).pipe(res)
   })
 })

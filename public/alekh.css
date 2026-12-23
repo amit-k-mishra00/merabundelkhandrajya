@@ -25,3 +25,9 @@ body.page-sub #alekh,body.page-article #alekh{scroll-margin-top:11.5rem}
 }
 .page-sub .alekh-index h2{color:#171310}
 .page-sub .alekh-index .lead{color:#5c4a3c}
+@media(max-width:730px){
+  .alekh-list a{padding:16px 14px}
+  .alekh-list strong{font-size:clamp(1.12rem,5.2vw,1.4rem)}
+  .alekh-open{font-size:.98rem}
+  .alekh-all .btn{width:100%;min-height:48px;justify-content:center}
+}

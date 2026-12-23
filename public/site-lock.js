@@ -13,8 +13,17 @@
     try { sessionStorage.setItem(storageKey, '1') } catch (e) {}
   }
 
+  function announceUnlocked() {
+    try { document.dispatchEvent(new CustomEvent('bjp-site-unlocked')) } catch (e) {}
+  }
+
   if (!enabled || readUnlocked()) {
     html.classList.remove('site-lock-pending')
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', announceUnlocked)
+    } else {
+      announceUnlocked()
+    }
     return
   }
 
@@ -33,6 +42,7 @@
         }
       })
     }
+    announceUnlocked()
   }
 
   function showError(node, message) {

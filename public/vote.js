@@ -163,7 +163,7 @@ function refreshPracharLinks() {
   const tw = document.getElementById('twitter')
   const tg = document.getElementById('telegram')
   const li = document.getElementById('linkedin')
-  if (wa) wa.href = window.Prachar.whatsapp()
+  if (wa && wa.getAttribute('data-home-share') !== '1') wa.href = window.Prachar.whatsapp()
   if (fb) fb.href = window.Prachar.facebook()
   if (tw) tw.href = window.Prachar.twitter()
   if (tg) tg.href = window.Prachar.telegram()
@@ -422,6 +422,77 @@ async function posterFile() {
 }
 
 const POLL_KEY = id => 'bjp-poll-' + id
+const POLL_SCOPE_KEY = 'bjp-poll-scope'
+
+const POLL_DISCLAIMER = {
+  hi: 'यह जनमत सर्वेक्षण केवल सार्वजनिक राय जानने के उद्देश्य से है। यह आधिकारिक चुनावी मतदान नहीं है।',
+  en: 'This is a public opinion survey only. It is not an official election vote.'
+}
+
+const POLL_CATALOG = {
+  statehood: {
+    id: 'statehood',
+    category: 'featured',
+    status: 'open',
+    closesAt: '2027-12-31T23:59:59.000Z',
+    question: {
+      hi: 'क्या आप बुंदेलखंड राज्य निर्माण के पक्ष में हैं?',
+      en: 'Do you support the formation of Bundelkhand state?'
+    },
+    options: [
+      { id: 'yes', hi: 'हाँ — राज्य निर्माण का समर्थन', en: 'Yes — I support statehood' },
+      { id: 'no', hi: 'नहीं', en: 'No' },
+      { id: 'later', hi: 'कोई टिप्पणी नहीं', en: 'No comment' }
+    ]
+  },
+  development: {
+    id: 'development',
+    category: 'development',
+    status: 'open',
+    closesAt: '2027-06-30T23:59:59.000Z',
+    question: {
+      hi: 'बुंदेलखंड के विकास में आपकी सबसे बड़ी प्राथमिकता क्या है?',
+      en: 'What is your top development priority for Bundelkhand?'
+    },
+    options: [
+      { id: 'water', hi: 'पानी और सिंचाई', en: 'Water and irrigation' },
+      { id: 'jobs', hi: 'रोज़गार और पलायन रोकथाम', en: 'Jobs and stopping migration' },
+      { id: 'roads', hi: 'सड़क और बुनियादी ढाँचा', en: 'Roads and infrastructure' },
+      { id: 'health', hi: 'शिक्षा और स्वास्थ्य', en: 'Education and health' }
+    ]
+  },
+  local: {
+    id: 'local',
+    category: 'local',
+    status: 'open',
+    closesAt: '2027-03-31T23:59:59.000Z',
+    question: {
+      hi: 'आपके गाँव/शहर में सबसे जरूरी सुधार कौन सा है?',
+      en: 'Which local improvement is most needed in your area?'
+    },
+    options: [
+      { id: 'drinking', hi: 'पेयजल', en: 'Drinking water' },
+      { id: 'clinic', hi: 'स्वास्थ्य केंद्र', en: 'Health centre' },
+      { id: 'school', hi: 'स्कूल / कॉलेज', en: 'School / college' },
+      { id: 'market', hi: 'बाज़ार और आजीविका', en: 'Markets and livelihoods' }
+    ]
+  },
+  archive_awareness: {
+    id: 'archive_awareness',
+    category: 'previous',
+    status: 'closed',
+    closesAt: '2025-12-31T23:59:59.000Z',
+    question: {
+      hi: 'क्या आपने बुंदेलखंड राज्य निर्माण अभियान के बारे में पहले सुना था?',
+      en: 'Had you heard about the Bundelkhand statehood campaign before?'
+    },
+    options: [
+      { id: 'yes', hi: 'हाँ', en: 'Yes' },
+      { id: 'no', hi: 'नहीं', en: 'No' },
+      { id: 'partial', hi: 'कुछ जानकारी थी', en: 'Some information' }
+    ]
+  }
+}
 
 function uiLang() {
   const l = document.documentElement.lang
@@ -438,27 +509,72 @@ function pollStorageKey(pollId) {
   return POLL_KEY(pollId)
 }
 
+function pollStatus(meta) {
+  if (!meta) return 'closed'
+  if (meta.status === 'closed') return 'closed'
+  if (meta.closesAt && Date.now() > Date.parse(meta.closesAt)) return 'closed'
+  return 'open'
+}
+
+function localPoll(pollId) {
+  const meta = POLL_CATALOG[pollId]
+  if (!meta) return null
+  return {
+    id: meta.id,
+    category: meta.category,
+    status: pollStatus(meta),
+    closesAt: meta.closesAt || null,
+    question: meta.question,
+    options: meta.options,
+    counts: {},
+    total: 0,
+    shared: false,
+    disclaimer: POLL_DISCLAIMER
+  }
+}
+
+function localPollList() {
+  return {
+    polls: Object.keys(POLL_CATALOG).map(localPoll),
+    shared: false,
+    disclaimer: POLL_DISCLAIMER
+  }
+}
+
+async function readJsonResponse(res) {
+  const type = String(res.headers.get('content-type') || '')
+  if (!type.includes('application/json')) throw new Error('not-json')
+  return res.json()
+}
+
+async function fetchSharedPoll(pollId) {
+  const res = await fetch('/api/vote?poll=' + encodeURIComponent(pollId), { headers: { Accept: 'application/json' } })
+  if (!res.ok) throw new Error('poll')
+  const poll = await readJsonResponse(res)
+  if (!poll || poll.id !== pollId) throw new Error('poll')
+  poll.shared = true
+  return poll
+}
+
+async function fetchSharedList() {
+  const res = await fetch('/api/vote?list=1', { headers: { Accept: 'application/json' } })
+  if (!res.ok) throw new Error('list')
+  const data = await readJsonResponse(res)
+  if (!data || !Array.isArray(data.polls)) throw new Error('list')
+  data.shared = true
+  data.polls = data.polls.map(p => ({ ...p, shared: true }))
+  return data
+}
+
+function optionLabel(poll, choice, lang) {
+  const opt = (poll.options || []).find(o => o.id === choice)
+  return opt ? pickText(opt, lang) : choice
+}
+
 function renderPollBars(poll, container) {
   const lang = uiLang()
   const total = poll.total | 0
   container.replaceChildren()
-
-  const stats = document.createElement('div')
-  stats.className = 'poll-stats-row'
-  const yesN = (poll.counts && poll.counts.yes) | 0
-  const noN = (poll.counts && poll.counts.no) | 0
-  const laterN = ((poll.counts && (poll.counts.later || poll.counts.abstain)) | 0)
-  ;[
-    [lang === 'en' ? 'Yes' : 'हाँ', yesN],
-    [lang === 'en' ? 'No' : 'नहीं', noN],
-    [lang === 'en' ? 'No comment' : 'कोई टिप्पणी नहीं', laterN]
-  ].forEach(([label, n]) => {
-    const cell = document.createElement('div')
-    cell.className = 'poll-stat'
-    cell.innerHTML = '<strong>' + (total ? Math.round((n / total) * 100) : 0) + '%</strong><span>' + label + ' · ' + n + '</span>'
-    stats.append(cell)
-  })
-  if (total) container.append(stats)
 
   const head = document.createElement('div')
   head.className = 'poll-dash-head'
@@ -466,11 +582,21 @@ function renderPollBars(poll, container) {
   status.className = 'poll-status' + (poll.status === 'closed' ? ' is-closed' : '')
   status.textContent = poll.status === 'closed'
     ? (lang === 'en' ? 'Closed' : 'बंद')
-    : (lang === 'en' ? 'Ongoing' : 'चालू')
+    : (lang === 'en' ? 'Open' : 'चालू')
   const totalEl = document.createElement('span')
-  totalEl.textContent = (lang === 'en' ? 'Responses: ' : 'प्रतिक्रियाएँ: ') + total
+  totalEl.textContent = (lang === 'en' ? 'Recorded responses: ' : 'दर्ज प्रतिक्रियाएँ: ') + total
   head.append(status, totalEl)
   container.append(head)
+
+  if (!total) {
+    const empty = document.createElement('p')
+    empty.className = 'poll-empty-count'
+    empty.textContent = lang === 'en'
+      ? 'No shared responses have been recorded yet.'
+      : 'अभी कोई साझा प्रतिक्रिया दर्ज नहीं हुई है।'
+    container.append(empty)
+    return
+  }
 
   poll.options.forEach(opt => {
     const n = (poll.counts && poll.counts[opt.id]) | 0
@@ -478,11 +604,33 @@ function renderPollBars(poll, container) {
     const fillClass = opt.id === 'yes' ? 'is-yes' : opt.id === 'no' ? 'is-no' : 'is-later'
     const row = document.createElement('div')
     row.className = 'poll-bar-row'
-    row.innerHTML =
-      '<span>' + pickText(opt, lang) + ' · <strong>' + n + '</strong> (' + pct + '%)</span>' +
-      '<div class="poll-bar-track" aria-hidden="true"><div class="poll-bar-fill ' + fillClass + '" style="width:' + pct + '%"></div></div>'
+    const label = document.createElement('span')
+    label.innerHTML = pickText(opt, lang) + ' · <strong>' + n + '</strong> (' + pct + '%)'
+    const track = document.createElement('div')
+    track.className = 'poll-bar-track'
+    track.setAttribute('aria-hidden', 'true')
+    const fill = document.createElement('div')
+    fill.className = 'poll-bar-fill ' + fillClass
+    fill.style.width = pct + '%'
+    track.append(fill)
+    row.append(label, track)
     container.append(row)
   })
+}
+
+function appendCountNote(el, poll, lang) {
+  const note = document.createElement('p')
+  note.className = 'poll-count-note'
+  if (poll.shared) {
+    note.textContent = lang === 'en'
+      ? 'These totals come from votes saved on this server.'
+      : 'यह गिनती इसी सर्वर पर दर्ज वोटों से है।'
+  } else {
+    note.textContent = lang === 'en'
+      ? 'Your choice is saved in this browser. A shared public total is not available on this published site.'
+      : 'आपकी राय इस ब्राउज़र में दर्ज है। इस प्रकाशित साइट पर साझा सार्वजनिक गिनती उपलब्ध नहीं है।'
+  }
+  el.append(note)
 }
 
 function renderPollWidget(el, poll, { compact = false } = {}) {
@@ -499,45 +647,41 @@ function renderPollWidget(el, poll, { compact = false } = {}) {
   q.textContent = pickText(poll.question, lang)
   el.append(q)
 
-  if (isStatehood) {
+  if (!saved && !closed) {
     const frame = document.createElement('p')
     frame.className = 'poll-frame'
     frame.textContent = lang === 'en'
-      ? 'Click Yes / No / No comment — button click shows your stand on the aandolan (not voice).'
-      : 'Yes / No / No comment बटन पर क्लिक करें — क्लिक से आंदोलन पर अपनी राय दर्ज होती है (आवाज़ रिकॉर्डिंग नहीं)।'
+      ? 'Choose one option, then record your opinion. This is not an Election Commission vote.'
+      : 'एक विकल्प चुनें, फिर राय दर्ज करें। यह चुनाव आयोग का मतदान नहीं है।'
     el.append(frame)
-  }
-
-  if (poll.disclaimer) {
-    const d = document.createElement('p')
-    d.className = 'poll-disclaimer'
-    d.textContent = pickText(poll.disclaimer, lang)
-    el.append(d)
   }
 
   const countsBox = document.createElement('div')
   countsBox.className = 'poll-counts'
-  countsBox.hidden = !poll.total
-  renderPollBars(poll, countsBox)
+  if (poll.shared) renderPollBars(poll, countsBox)
 
   if (saved || closed) {
-    const done = document.createElement('p')
-    done.className = 'poll-done-msg' + (saved === 'yes' && isStatehood ? ' poll-done-support' : '')
-    if (closed) {
-      done.textContent = lang === 'en' ? 'This poll is closed.' : 'यह सर्वे बंद है।'
-    } else if (saved === 'yes' && isStatehood) {
-      done.textContent = lang === 'en'
-        ? 'Thank you — your support for Bundelkhand Swarajya aandolan is recorded.'
-        : 'धन्यवाद — बुंदेलखण्ड स्वराज्य आंदोलन में आपका समर्थन दर्ज हो गया।'
-    } else if (saved === 'no') {
-      done.textContent = lang === 'en' ? 'Your “No” response is recorded.' : 'आपका “No” विकल्प दर्ज हो गया।'
-    } else if (saved === 'later') {
-      done.textContent = lang === 'en' ? '“No comment” recorded.' : '“No comment” दर्ज हो गया।'
+    const done = document.createElement('div')
+    done.className = 'poll-done'
+    const doneTitle = document.createElement('p')
+    doneTitle.className = 'poll-done-msg' + (saved === 'yes' && isStatehood ? ' poll-done-support' : '')
+    if (closed && !saved) {
+      doneTitle.textContent = lang === 'en' ? 'This poll is closed.' : 'यह सर्वे बंद है।'
+    } else if (saved) {
+      doneTitle.textContent = lang === 'en' ? 'Your opinion is recorded.' : 'आपकी राय दर्ज हो चुकी है।'
     } else {
-      done.textContent = lang === 'en' ? 'Your response is recorded.' : 'आपकी राय दर्ज हो चुकी है।'
+      doneTitle.textContent = lang === 'en' ? 'This poll is closed.' : 'यह सर्वे बंद है।'
+    }
+    done.append(doneTitle)
+    if (saved) {
+      const yours = document.createElement('p')
+      yours.className = 'poll-yours'
+      yours.textContent = (lang === 'en' ? 'Your choice: ' : 'आपका विकल्प: ') + optionLabel(poll, saved, lang)
+      done.append(yours)
     }
     el.append(done)
-    if (poll.total) el.append(countsBox)
+    if (poll.shared) el.append(countsBox)
+    appendCountNote(el, poll, lang)
     return
   }
 
@@ -548,26 +692,28 @@ function renderPollWidget(el, poll, { compact = false } = {}) {
   const opts = document.createElement('div')
   opts.className = 'poll-options'
   opts.setAttribute('role', 'group')
-  opts.setAttribute('aria-label', lang === 'en' ? 'Your stance' : 'आपकी राय')
+  opts.setAttribute('aria-label', lang === 'en' ? 'Your opinion' : 'आपकी राय')
   let picked = ''
   poll.options.forEach(opt => {
     const btn = document.createElement('button')
     btn.type = 'button'
     btn.className = 'poll-opt' + (opt.id === 'yes' ? ' poll-opt-yes' : opt.id === 'no' ? ' poll-opt-no' : ' poll-opt-later')
-    btn.textContent = pickText(opt, lang)
     btn.dataset.choice = opt.id
+    btn.setAttribute('aria-pressed', 'false')
+    const mark = document.createElement('span')
+    mark.className = 'poll-opt-mark'
+    mark.setAttribute('aria-hidden', 'true')
+    const text = document.createElement('span')
+    text.textContent = pickText(opt, lang)
+    btn.append(mark, text)
     btn.addEventListener('click', () => {
       picked = opt.id
       opts.querySelectorAll('.poll-opt').forEach(b => b.setAttribute('aria-pressed', String(b === btn)))
       const hint = form.querySelector('.poll-choice-hint')
       if (hint) {
-        hint.textContent = opt.id === 'yes'
-          ? (lang === 'en'
-            ? 'Yes = you support the Bundelkhand Swarajya aandolan. Enter mobile to record support.'
-            : 'Yes = आप बुंदेलखण्ड स्वराज्य आंदोलन का समर्थन करते हैं। समर्थन दर्ज करने के लिए मोबाइल लिखें।')
-          : (lang === 'en'
-            ? 'Your choice will be recorded with your mobile number.'
-            : 'आपकी पसंद मोबाइल नंबर के साथ दर्ज होगी।')
+        hint.textContent = lang === 'en'
+          ? 'Selected: ' + pickText(opt, lang) + '. Press Record to save.'
+          : 'चयन: ' + pickText(opt, lang) + '। दर्ज करने के लिए बटन दबाएँ।'
       }
     })
     opts.append(btn)
@@ -577,96 +723,126 @@ function renderPollWidget(el, poll, { compact = false } = {}) {
   const choiceHint = document.createElement('p')
   choiceHint.className = 'poll-choice-hint'
   choiceHint.textContent = lang === 'en'
-    ? 'Select Yes, No, or No comment, then enter mobile.'
-    : 'Yes, No या No comment चुनें, फिर मोबाइल लिखें।'
+    ? 'Select one option, then record your opinion.'
+    : 'एक विकल्प चुनें, फिर राय दर्ज करें।'
   form.append(choiceHint)
 
   const meta = document.createElement('div')
   meta.className = 'poll-meta'
-  meta.innerHTML =
-    '<label>' + (lang === 'en' ? 'Mobile number' : 'मोबाइल नंबर') + ' <small>' +
-    (lang === 'en' ? 'required · supporter contact' : 'ज़रूरी · समर्थक संपर्क') + '</small>' +
-    '<input type="tel" class="poll-mobile" inputmode="numeric" autocomplete="tel" maxlength="14" required placeholder="10 अंक · 6–9 से शुरू"></label>'
-  meta.innerHTML +=
-    '<label>' + (lang === 'en' ? 'Name' : 'नाम') + ' <small>' +
-    (lang === 'en' ? 'optional' : 'वैकल्पिक') + '</small>' +
-    '<input type="text" class="poll-name" maxlength="60" autocomplete="name"></label>'
+  const nameLabel = document.createElement('label')
+  nameLabel.innerHTML = (lang === 'en' ? 'Name' : 'नाम') + ' <small>' + (lang === 'en' ? 'optional' : 'वैकल्पिक') + '</small>'
+  const nameInput = document.createElement('input')
+  nameInput.type = 'text'
+  nameInput.className = 'poll-name'
+  nameInput.maxLength = 60
+  nameInput.autocomplete = 'name'
+  nameLabel.append(nameInput)
+  meta.append(nameLabel)
+
+  const mobileLabel = document.createElement('label')
+  mobileLabel.innerHTML = (lang === 'en' ? 'Mobile number' : 'मोबाइल नंबर') + ' <small>' + (lang === 'en' ? 'optional' : 'वैकल्पिक') + '</small>'
+  const mobileInput = document.createElement('input')
+  mobileInput.type = 'tel'
+  mobileInput.className = 'poll-mobile'
+  mobileInput.inputMode = 'numeric'
+  mobileInput.autocomplete = 'tel'
+  mobileInput.maxLength = 14
+  mobileInput.placeholder = lang === 'en' ? '10 digits, starting 6–9' : '10 अंक · 6–9 से शुरू'
+  mobileLabel.append(mobileInput)
+  meta.append(mobileLabel)
   form.append(meta)
 
   const submit = document.createElement('button')
   submit.type = 'submit'
   submit.className = 'btn poll-submit'
-  submit.textContent = lang === 'en' ? 'Record my stance' : 'राय दर्ज करें'
+  submit.textContent = lang === 'en' ? 'Record my opinion' : 'राय दर्ज करें'
   form.append(submit)
 
   form.addEventListener('submit', async e => {
     e.preventDefault()
     if (!picked) {
-      notify(lang === 'en' ? 'Pick Yes, No, or No comment first' : 'पहले Yes / No / No comment चुनें')
+      notify(lang === 'en' ? 'Choose one option first' : 'पहले एक विकल्प चुनें')
       return
     }
-    const mobile = normalizeIndianMobile(form.querySelector('.poll-mobile')?.value || '')
-    if (!mobile) {
-      notify(lang === 'en' ? 'Enter valid 10-digit mobile' : 'सही 10 अंकों का मोबाइल लिखें')
+    const rawMobile = String(form.querySelector('.poll-mobile')?.value || '').trim()
+    const mobile = rawMobile ? normalizeIndianMobile(rawMobile) : ''
+    if (rawMobile && !mobile) {
+      notify(lang === 'en' ? 'Enter a valid 10-digit mobile, or leave it blank' : 'सही 10 अंकों का मोबाइल लिखें, या खाली छोड़ दें')
       form.querySelector('.poll-mobile')?.focus()
       return
     }
     const name = String(form.querySelector('.poll-name')?.value || '').trim()
+    submit.disabled = true
     try {
-      const res = await fetch('/api/vote', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pollId, choice: picked, mobile, name })
-      })
-      const data = await res.json()
-      if (data.error === 'mobile') {
-        notify(lang === 'en' ? 'Invalid mobile' : 'मोबाइल सही नहीं')
-        return
-      }
-      if (data.error === 'closed') {
-        notify(lang === 'en' ? 'Poll closed' : 'सर्वे बंद')
-        renderPollWidget(el, data.poll || poll, { compact })
-        return
-      }
-      if (data.id) {
-        const yours = data.yours || picked
-        localStorage.setItem(pollStorageKey(pollId), yours)
-        try {
-          localStorage.setItem('bjp-supporter-mobile', mobile)
-          if (name) localStorage.setItem('bjp-supporter-name', name)
-        } catch { /* ignore */ }
-        if (yours === 'yes' && isStatehood) {
-          notify(data.already
-            ? (lang === 'en' ? 'Support already recorded' : 'समर्थन पहले दर्ज है')
-            : (lang === 'en' ? 'Support recorded — Jai Bundelkhand!' : 'समर्थन दर्ज — जय बुंदेलखण्ड!'))
-        } else {
-          notify(data.already
-            ? (lang === 'en' ? 'Already recorded' : 'पहले दर्ज हो चुका है')
-            : (lang === 'en' ? 'Response saved' : 'राय दर्ज — धन्यवाद'))
+      let data = null
+      let shared = false
+      try {
+        const res = await fetch('/api/vote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ pollId, choice: picked, mobile: mobile || undefined, name })
+        })
+        data = await readJsonResponse(res)
+        if (data.error === 'mobile') {
+          notify(lang === 'en' ? 'Invalid mobile' : 'मोबाइल सही नहीं')
+          submit.disabled = false
+          return
         }
-        renderPollWidget(el, data, { compact })
-        if (typeof loadTally === 'function' && isStatehood) loadTally()
+        if (data.error === 'closed') {
+          notify(lang === 'en' ? 'Poll closed' : 'सर्वे बंद')
+          renderPollWidget(el, { ...(data.poll || poll), shared: true }, { compact })
+          return
+        }
+        if (!data.id) throw new Error('vote')
+        shared = true
+      } catch {
+        const local = localPoll(pollId) || poll
+        if (local.status === 'closed') {
+          notify(lang === 'en' ? 'Poll closed' : 'सर्वे बंद')
+          renderPollWidget(el, local, { compact })
+          return
+        }
+        data = { ...local, yours: picked, already: false, shared: false }
+        shared = false
       }
+
+      const yours = data.yours || picked
+      localStorage.setItem(pollStorageKey(pollId), yours)
+      localStorage.setItem(POLL_SCOPE_KEY, shared ? 'shared' : 'local')
+      try {
+        if (mobile) localStorage.setItem('bjp-supporter-mobile', mobile)
+        if (name) localStorage.setItem('bjp-supporter-name', name)
+      } catch { /* ignore */ }
+      notify(data.already
+        ? (lang === 'en' ? 'Already recorded' : 'पहले दर्ज हो चुका है')
+        : (lang === 'en' ? 'Opinion recorded' : 'राय दर्ज — धन्यवाद'))
+      renderPollWidget(el, { ...data, shared }, { compact })
+      if (typeof loadTally === 'function' && isStatehood && shared) loadTally()
     } catch {
-      notify(lang === 'en' ? 'Network error' : 'नेटवर्क त्रुटि')
+      notify(lang === 'en' ? 'Could not record the opinion' : 'राय दर्ज नहीं हो सकी')
+      submit.disabled = false
     }
   })
 
   el.append(form)
-  if (poll.total) el.append(countsBox)
+  if (poll.shared) el.append(countsBox)
+  else appendCountNote(el, poll, lang)
 }
 
 async function loadPollInto(el) {
   const pollId = el.getAttribute('data-poll-widget')
   if (!pollId) return
+  const compact = el.closest('.janmat-feature') != null
   try {
-    const res = await fetch('/api/vote?poll=' + encodeURIComponent(pollId), { headers: { Accept: 'application/json' } })
-    if (!res.ok) throw new Error('poll')
-    const poll = await res.json()
-    const compact = el.closest('.janmat-feature') != null
+    const poll = await fetchSharedPoll(pollId)
     renderPollWidget(el, poll, { compact })
   } catch {
-    el.textContent = uiLang() === 'en' ? 'Poll unavailable' : 'सर्वे अभी लोड नहीं हो सका'
+    const poll = localPoll(pollId)
+    if (!poll) {
+      el.textContent = uiLang() === 'en' ? 'Poll unavailable' : 'सर्वे अभी उपलब्ध नहीं है'
+      return
+    }
+    renderPollWidget(el, poll, { compact })
   }
 }
 
@@ -674,55 +850,63 @@ function wirePollWidgets() {
   document.querySelectorAll('[data-poll-widget]').forEach(el => loadPollInto(el))
 }
 
+function renderPollList(root, data) {
+  const lang = uiLang()
+  const groups = [
+    { key: 'featured', title: lang === 'en' ? 'Featured poll' : 'मुख्य सर्वे' },
+    { key: 'development', title: lang === 'en' ? 'Development priorities' : 'विकास प्राथमिकताएँ' },
+    { key: 'local', title: lang === 'en' ? 'Local issues' : 'स्थानीय मुद्दे' },
+    { key: 'previous', title: lang === 'en' ? 'Previous polls' : 'पिछले सर्वे' }
+  ]
+  root.replaceChildren()
+  const scope = document.createElement('p')
+  scope.className = 'janmat-scope-note'
+  scope.textContent = data.shared
+    ? (lang === 'en'
+      ? 'Shared totals below are counted from votes saved on this server.'
+      : 'नीचे की साझा गिनती इसी सर्वर पर दर्ज वोटों से है।')
+    : (lang === 'en'
+      ? 'You can record your opinion here. A shared public total cannot be stored on this published site, so no totals are shown.'
+      : 'आप यहाँ अपनी राय दर्ज कर सकते हैं। इस प्रकाशित साइट पर साझा सार्वजनिक गिनती नहीं रखी जा सकती, इसलिए कोई कुल आँकड़ा नहीं दिखाया गया है।')
+  root.append(scope)
+
+  groups.forEach(g => {
+    const polls = (data.polls || []).filter(p => {
+      if (g.key === 'previous') return p.status === 'closed' || p.category === 'previous'
+      return p.category === g.key
+    })
+    if (!polls.length) return
+    const sec = document.createElement('section')
+    sec.className = 'janmat-group'
+    const heading = document.createElement('h2')
+    heading.textContent = g.title
+    sec.append(heading)
+    const grid = document.createElement('div')
+    grid.className = 'janmat-grid' + (polls.length === 1 ? ' is-single' : '')
+    polls.forEach(p => {
+      const card = document.createElement('article')
+      card.className = 'janmat-card'
+      card.id = 'poll-' + p.id
+      const widget = document.createElement('div')
+      widget.setAttribute('data-poll-widget', p.id)
+      card.append(widget)
+      grid.append(card)
+      renderPollWidget(widget, p, { compact: false })
+    })
+    sec.append(grid)
+    root.append(sec)
+  })
+  restoreHashTarget()
+}
+
 async function loadPollListPage() {
   const root = document.getElementById('janmat-polls')
   if (!root) return
   try {
-    const res = await fetch('/api/vote?list=1', { headers: { Accept: 'application/json' } })
-    if (!res.ok) throw new Error('list')
-    const data = await res.json()
-    const lang = uiLang()
-    const groups = [
-      { key: 'featured', title: lang === 'en' ? 'Featured' : 'विशेष सर्वे' },
-      { key: 'development', title: lang === 'en' ? 'Development priorities' : 'विकास प्राथमिकताएँ' },
-      { key: 'local', title: lang === 'en' ? 'Local issues' : 'स्थानीय मुद्दे' },
-      { key: 'previous', title: lang === 'en' ? 'Previous polls & results' : 'पिछले सर्वे व परिणाम' }
-    ]
-    root.replaceChildren()
-    if (data.disclaimer) {
-      const note = document.createElement('p')
-      note.className = 'janmat-page-note'
-      note.textContent = pickText(data.disclaimer, lang)
-      root.append(note)
-    }
-    groups.forEach(g => {
-      const polls = (data.polls || []).filter(p => {
-        if (g.key === 'previous') return p.status === 'closed' || p.category === 'previous'
-        return p.category === g.key
-      })
-      if (!polls.length) return
-      const sec = document.createElement('section')
-      sec.className = 'janmat-group'
-      sec.innerHTML = '<h2>' + g.title + '</h2>'
-      const grid = document.createElement('div')
-      grid.className = 'janmat-grid'
-      polls.forEach(p => {
-        const card = document.createElement('article')
-        card.className = 'janmat-card'
-        const widget = document.createElement('div')
-        widget.setAttribute('data-poll-widget', p.id)
-        card.append(widget)
-        grid.append(card)
-      })
-      sec.append(grid)
-      root.append(sec)
-    })
-    wirePollWidgets()
-    restoreHashTarget()
-    setTimeout(restoreHashTarget, 900)
+    const data = await fetchSharedList()
+    renderPollList(root, data)
   } catch {
-    root.textContent = uiLang() === 'en' ? 'Could not load polls.' : 'सर्वे लोड नहीं हो सके।'
-    restoreHashTarget()
+    renderPollList(root, localPollList())
   }
 }
 

@@ -68,6 +68,9 @@ h1 span,blockquote span,.song h2 span{color:var(--ember)}
 .hero p{font-size:clamp(1.2rem,1.55vw,1.72rem);font-weight:400;line-height:1.5;max-width:28ch;color:#f3e6d0;text-shadow:0 1px 2px #110d0acc,0 8px 20px #110d0a88;margin-top:12px}
 .actions{gap:12px;margin-top:32px;flex-wrap:wrap}
 .actions .btn{font-size:1.05rem;min-height:48px;padding:12px 24px}
+#story-box{width:min(92vw,420px)}
+#story-preview{display:block;width:min(100%,220px);height:auto;margin:16px auto 4px;border-radius:8px;box-shadow:0 8px 24px rgba(17,14,11,.35);background:#191310}
+#story-box .btn{width:100%}
 
 /* Paper sections */
 .paper{background:var(--paper);color:var(--ink);position:relative;isolation:isolate}
@@ -294,4 +297,110 @@ dialog{padding:36px 20px 24px;border-radius:16px}.editor{display:flex;flex-direc
   .village-note p{color:#413025}
   .field-reports{margin-bottom:28px;padding-bottom:12px;border-bottom:1px solid rgba(75,50,36,.32)}
   .why .issues{margin-top:24px}
+}
+
+/* Phone layout — keep the same ink/paper/ember look, fit a 390px screen */
+@media (max-width: 730px) {
+  html, body { overflow-x: clip; max-width: 100%; }
+  img, video, canvas, svg.map { max-width: 100%; }
+  header {
+    height: auto;
+    min-height: var(--head);
+    padding-top: env(safe-area-inset-top);
+  }
+  .bar { width: min(94%, 100%); gap: 8px; }
+  .brand { min-width: 0; flex: 1 1 auto; }
+  .brand span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: clamp(1rem, 4.4vw, 1.2rem);
+  }
+  .brand small { letter-spacing: .04em; }
+  .tools { flex: none; gap: 8px; }
+  .share, #menu {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #menu { display: flex; }
+  nav {
+    position: fixed;
+    top: calc(var(--head) + env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: calc(100dvh - var(--head) - env(safe-area-inset-top));
+    overflow: auto;
+    padding: 8px 16px calc(20px + env(safe-area-inset-bottom));
+    z-index: 8;
+  }
+  nav.open { display: grid; gap: 0; }
+  nav a {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 4px;
+    font-size: 1.12rem;
+    display: flex;
+    align-items: center;
+  }
+  .hero .actions { width: 100%; }
+  .hero .actions .btn {
+    min-height: 44px;
+    font-size: 1rem;
+    padding: 12px 14px;
+  }
+  .record {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .record a { text-align: left; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters button { min-height: 44px; font-size: .95rem; }
+  #region select, .region select { max-width: 100%; width: 100%; min-height: 48px; }
+  .illustrated-map,
+  #locator {
+    overflow: visible;
+    max-width: 100%;
+  }
+  .illustrated-map img,
+  #locator svg.map {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .illustrated-map-caption,
+  .key { font-size: 1rem; }
+  .mini-actions .btn, .mini-actions .ink { min-height: 44px; }
+  dialog {
+    width: min(94vw, 460px);
+    max-width: calc(100vw - 16px);
+    max-height: min(90dvh, calc(100dvh - 16px));
+    margin: auto;
+    padding: 36px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  dialog .close {
+    width: 44px;
+    height: 44px;
+    top: 8px;
+    right: 8px;
+  }
+  dialog .btn, #share-box .btn, #story-box .btn {
+    width: 100%;
+    min-height: 48px;
+    font-size: 1.02rem;
+  }
+  #story-box { width: min(94vw, 420px); }
+  #story-preview {
+    width: min(100%, 168px);
+    max-height: 42dvh;
+    object-fit: contain;
+  }
+  .guide-launch {
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    min-height: 44px;
+  }
+  footer .wrap { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+  .footnav a, .footnav button { min-height: 40px; display: inline-flex; align-items: center; }
 }

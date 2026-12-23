@@ -72,16 +72,134 @@ async function copy(value){
 }
 $('#copy-song').onclick=()=>copy('बुन्देलखण्ड पुकारे\nबुंदेलखण्ड जनता पार्टी\n\n'+$$('#lyrics div').map(verse=>verse.innerText.trim()).join('\n\n'))
 const url=location.protocol==='file:' ? '' : location.origin+location.pathname
+const publishedSite='http://merabundelkhand.qd.je/'
+const posterPath='assets/bundelkhand-story-poster.jpg'
+const posterTags='#BundelkhandRajya #अपनाराज्य #BundelkhandSwarajya'
 const message='अपनी माटी, अपना राज्य! एक संकल्प अपने स्वराज्य के निर्माण का!\nबुंदेलखण्ड जनता पार्टी'
-$('#whatsapp').href='https://wa.me/?text='+encodeURIComponent(message+'\n'+url)
-$('#copy-link').onclick=()=>copy(url)
+const shareText=message+'\n'+publishedSite+'\n'+posterTags
+function whatsappHref(){
+  return 'https://wa.me/?text='+encodeURIComponent(shareText)
+}
+function bindWhatsApp(){
+  $$('#whatsapp, .js-whatsapp').forEach(link=>{
+    link.href=whatsappHref()
+    link.setAttribute('data-home-share','1')
+  })
+}
+bindWhatsApp()
+$('#copy-link').onclick=()=>copy(shareText)
+let storyFile=null
+async function prepareStory(){
+  if(storyFile)return storyFile
+  try{
+    const res=await fetch(posterPath)
+    if(!res.ok)throw new Error('poster')
+    const blob=await res.blob()
+    storyFile=new File([blob],'Bundelkhand-Janta-Party-Story.jpg',{type:blob.type||'image/jpeg'})
+    const preview=$('#story-preview')
+    const download=$('#story-download')
+    if(preview)preview.src=posterPath
+    if(download){
+      download.href=posterPath
+      download.download='Bundelkhand-Janta-Party-Story.jpg'
+    }
+    return storyFile
+  }catch{
+    notify('पोस्टर लोड नहीं हुआ। फिर कोशिश करें।')
+    return null
+  }
+}
+function downloadStory(){
+  const download=$('#story-download')
+  if(!download||!download.href)return
+  download.click()
+}
+function isPhoneShare(){
+  return matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+}
+const instagramWebHref='https://www.instagram.com/'
+function instagramStoryCameraHref(){
+  const ua=navigator.userAgent||''
+  if(/Android/i.test(ua)){
+    return 'intent://story-camera/#Intent;scheme=instagram;package=com.instagram.android;end'
+  }
+  if(/iPhone|iPad|iPod/i.test(ua)){
+    return 'instagram://story-camera'
+  }
+  return ''
+}
+function setStoryOpenControl(){
+  const open=$('#story-open-ig')
+  if(!open)return
+  const camera=instagramStoryCameraHref()
+  open.hidden=false
+  open.href=camera||instagramWebHref
+  if(camera)open.removeAttribute('target')
+  else open.target='_blank'
+  open.rel='noopener'
+}
+function openInstagramStoryCamera(){
+  const href=instagramStoryCameraHref()
+  if(!href)return false
+  const link=document.createElement('a')
+  link.href=href
+  link.rel='noopener'
+  link.style.display='none'
+  document.body.append(link)
+  link.click()
+  link.remove()
+  return true
+}
 if(navigator.share){
   $('#share-device').hidden=false
   $('#share-device').onclick=async()=>{
-    try{await navigator.share({title:document.title,text:message,url})}
-    catch(e){if(e.name!=='AbortError')notify('आप लिंक कॉपी कर सकते हैं।')}
+    const file=await prepareStory()
+    try{
+      if(file && navigator.canShare?.({files:[file]})){
+        await navigator.share({files:[file],text:shareText,title:'बुंदेलखण्ड जनता पार्टी'})
+      }else{
+        await navigator.share({title:'बुंदेलखण्ड जनता पार्टी',text:shareText})
+      }
+    }catch(e){if(e.name!=='AbortError')notify('पोस्टर डाउनलोड कर सकते हैं।')}
   }
 }
+async function openInstagramStory(){
+  const file=await prepareStory()
+  if(!file)return
+  const shareBox=$('#share-box')
+  if(shareBox?.open)shareBox.close()
+  const storyBox=$('#story-box')
+  if(storyBox?.showModal)storyBox.showModal()
+  const note=$('#story-share-note')
+  setStoryOpenControl()
+  if(isPhoneShare()){
+    const canShareFile=!!(navigator.share && navigator.canShare?.({files:[file]}))
+    if(canShareFile){
+      try{
+        await navigator.share({files:[file],title:'बुंदेलखण्ड जनता पार्टी'})
+        if(note)note.textContent='शेयर शीट से Instagram चुनें। पोस्टर स्टोरी में जोड़कर खुद पुष्टि करें।'
+        notify('Instagram चुनें और स्टोरी जोड़कर पुष्टि करें।')
+        return
+      }catch(err){
+        if(err && err.name==='AbortError')return
+      }
+    }
+    downloadStory()
+    const opened=openInstagramStoryCamera()
+    if(note)note.textContent=opened
+      ? 'पोस्टर तैयार है। Instagram स्टोरी कैमरा खुला — पोस्टर जोड़कर पुष्टि करें।'
+      : 'पोस्टर तैयार है। Instagram ऐप में स्टोरी बनाएँ, यही पोस्टर जोड़ें और पुष्टि करें।'
+    notify(opened?'स्टोरी कैमरा खुला। पोस्टर जोड़कर पुष्टि करें।':'पोस्टर तैयार है। Instagram में स्टोरी जोड़ें।')
+    return
+  }
+  downloadStory()
+  window.open(instagramWebHref,'_blank','noopener')
+  if(note)note.textContent='पोस्टर तैयार है। Instagram खुला — स्टोरी आप जोड़कर पुष्टि करें। नीचे Instagram खोलें भी दबा सकते हैं।'
+  notify('पोस्टर तैयार है। Instagram खुला — स्टोरी आप जोड़ें।')
+}
+$$('.js-instagram-story').forEach(btn=>btn.addEventListener('click',openInstagramStory))
+setStoryOpenControl()
+prepareStory()
 
 const canvas=document.createElement('canvas')
 canvas.width=1080
@@ -296,7 +414,7 @@ $$('dialog').forEach(popup=>{
   })
   show(0)
 })()
+bindWhatsApp()
 if (!url) {
-  $('#copy-link').hidden=true
-  $('#share-box .fine').textContent='वेबसाइट का लिंक साझा करने के लिए प्रकाशित पेज खोलें।'
+  $('#share-box .fine').textContent='स्टोरी में शेयर करने पर पोस्टर तैयार होता है। लिंक और हैशटैग चित्र पर लिखे हैं। Instagram खुलता है; स्टोरी आप खुद जोड़कर पुष्टि करते हैं।'
 }
