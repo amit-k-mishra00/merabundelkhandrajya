@@ -2,14 +2,12 @@
 const element=(tag,text='',cls='')=>{const el=document.createElement(tag);el.textContent=text;el.className=cls;return el}
 function sourceLink(label,url){const a=element('a',label,'ref');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 const historyPanels=historyEntries.map(([era,date,title,body,url],i)=>{
-  const d=element('details'); d.id='event-'+i; d.className='history-node'
-  const head=element('summary')
-  const portrait=element('span',String(i+1).padStart(2,'0'),'history-portrait')
-  head.append(portrait,element('small',date),element('span',title))
+  const d=element('details'); d.id='event-'+i
+  const head=element('summary');head.append(element('small',date),element('span',title))
   d.append(head,element('p',body),sourceLink('मूल स्रोत पढ़ें',url));$('#events').append(d);return d
 })
 const epochButtons=eraNames.map((name,i)=>{
-  const b=element('button',name);b.type='button';b.onclick=()=>selectEra(i);$('#eras').append(b);return b
+  const b=element('button',name);b.onclick=()=>selectEra(i);$('#eras').append(b);return b
 })
 function selectEra(era,selected=historyEntries.findIndex(item=>item[0]===era)){
   epochButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===era)))
@@ -18,14 +16,6 @@ function selectEra(era,selected=historyEntries.findIndex(item=>item[0]===era)){
 selectEra(2,10)
 function jumpHistory(i){selectEra(historyEntries[i][0],i);historyPanels[i].scrollIntoView({block:'center'})}
 if(/^#event-\d+$/.test(location.hash)){const i=Number(location.hash.slice(7));if(historyEntries[i])jumpHistory(i)}
-;(()=>{
-  const eventsRoot=document.getElementById('events')
-  if(!eventsRoot)return
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-  const mark=()=>{eventsRoot.classList.add('is-drawn');historyPanels.forEach((d,i)=>setTimeout(()=>d.classList.add('is-in'),reduce?0:i*35))}
-  if(reduce||!('IntersectionObserver' in window))mark()
-  else{const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){mark();io.disconnect()}},{threshold:.12});io.observe(eventsRoot)}
-})()
 for(const select of [$('#place'),$('#letter-place')])for(const g of groups)select.append(g.cloneNode(true))
 const markers=$$('.map g')
 function selectPlace(i){

@@ -6,7 +6,6 @@ import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { handleSeo } from './api/seo.js'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 const pub = path.join(root, 'public')
@@ -23,8 +22,6 @@ const mime = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
-  '.mp4': 'video/mp4',
-  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.woff': 'font/woff',
   '.txt': 'text/plain; charset=utf-8',
   '.ico': 'image/x-icon'
@@ -40,6 +37,19 @@ function json(res, status, data) {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store'
   })
+}
+
+function adaptRes(res) {
+  if (typeof res.status !== 'function') {
+    res.status = code => {
+      res.statusCode = code
+      return res
+    }
+  }
+  if (typeof res.json !== 'function') {
+    res.json = data => json(res, res.statusCode || 200, data)
+  }
+  return res
 }
 
 async function readBody(req) {
@@ -81,28 +91,30 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://' + host) }
   catch { return send(res, 400, 'bad url'); }
 
+  try {
   if (url.pathname === '/api/vote') {
     const wrapped = wrap(req, url.pathname)
     if (req.method === 'POST' && !(await wrapped.load())) return json(res, 400, { error: 'json' })
-    return voteMod.default(wrapped, res)
+    return voteMod.default(wrapped, adaptRes(res))
   }
   if (url.pathname === '/api/join') {
     const wrapped = wrap(req, url.pathname)
     if (req.method === 'POST' && !(await wrapped.load())) return json(res, 400, { error: 'json' })
-    return joinMod.default(wrapped, res)
+    return joinMod.default(wrapped, adaptRes(res))
   }
   if (url.pathname === '/api/missed-call') {
     const wrapped = wrap(req, url.pathname)
     if (req.method === 'POST' && !(await wrapped.load())) return json(res, 400, { error: 'json' })
-    return missedMod.default(wrapped, res)
-  }
-  if (url.pathname === '/robots.txt' || url.pathname === '/sitemap.xml') {
-    return handleSeo({ method: req.method, headers: req.headers, url: url.pathname }, res)
+    return missedMod.default(wrapped, adaptRes(res))
   }
   if (url.pathname === '/api/guide' && guideMod) {
     const wrapped = wrap(req, url.pathname)
     if (req.method === 'POST' && !(await wrapped.load())) return json(res, 400, { error: 'json' })
-    return guideMod.default(wrapped, res)
+    return guideMod.default(wrapped, adaptRes(res))
+  }
+  } catch {
+    if (!res.headersSent) return json(res, 500, { error: 'server' })
+    return
   }
 
   let file = decodeURIComponent(url.pathname)
@@ -111,12 +123,9 @@ const server = http.createServer(async (req, res) => {
   if (!target.startsWith(pub)) return send(res, 403, 'forbidden')
   fs.stat(target, (err, st) => {
     if (err || !st.isFile()) return send(res, 404, 'not found')
-    const ext = path.extname(target).toLowerCase()
-    const type = mime[ext] || 'application/octet-stream'
-    const cache = ext === '.html'
-      ? 'public, max-age=0, must-revalidate'
-      : 'public, max-age=86400'
-    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': cache })
+    const type = mime[path.extname(target).toLowerCase()] || 'application/octet-stream'
+    const isHtml = path.extname(target).toLowerCase() === '.html'
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': isHtml ? 'no-store' : 'public, max-age=0' })
     fs.createReadStream(target).pipe(res)
   })
 })

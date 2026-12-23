@@ -31,6 +31,7 @@
   const COVER_VIDEO = {
     mode: 'video',
     src: 'assets/jagrookta-opt.mp4',
+    srcFallback: 'assets/jagrookta-opt.mp4',
     poster: 'assets/cracked-earth.webp',
     titleHi: 'माटी बोलती है',
     placeHi: 'जागरूकता फ़िल्म',
@@ -151,7 +152,7 @@
     video.defaultMuted = true
     video.playsInline = true
     video.loop = true
-    video.preload = 'metadata'
+    video.preload = i === 0 ? 'auto' : 'metadata'
     video.poster = slide.poster || 'assets/cracked-earth.webp'
     video.setAttribute('aria-label', slide.titleHi + ' — मौन वीडियो')
     video.setAttribute('disablepictureinpicture', '')
@@ -160,6 +161,12 @@
     s1.src = slide.src
     s1.type = 'video/mp4'
     video.appendChild(s1)
+    if (slide.srcFallback) {
+      const s2 = document.createElement('source')
+      s2.src = slide.srcFallback
+      s2.type = 'video/mp4'
+      video.appendChild(s2)
+    }
 
     fig.appendChild(video)
     return fig

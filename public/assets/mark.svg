@@ -1,14 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="Bundelkhand Swarajya">
-  <!-- Bipartite nishan: bhagwa upper, green lower, ugta suraj center -->
-  <rect width="80" height="40" fill="#FF9933"/>
-  <rect y="40" width="80" height="40" fill="#138808"/>
-  <!-- Rising sun straddling the midline -->
-  <g transform="translate(40 40)">
-    <g stroke="#FF9933" stroke-width="2.4" stroke-linecap="round">
-      <path d="M0 -28v6M-20 -20l4.2 4.2M20 -20l-4.2 4.2M-26 -4h6M26 -4h-6"/>
-    </g>
-    <circle r="14" fill="#FF9933"/>
-    <path fill="#138808" d="M-14 2a14 14 0 0 0 28 0H-14z"/>
-    <circle r="7.5" fill="#FFF6E0"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+<g fill="#ff641f">
+<path d="M38 28V4h2v2c8-4 16 7 26 3-7 9-17 0-26 7v12z"/>
+<path d="M39 18c-1 5-12 4-12 14h24c0-10-11-9-12-14zM25 33h28v3H25zm3 4h22v15H28z"/>
+<path d="M16 30c0 4-8 4-8 11h16c0-7-8-7-8-11zm47 0c0 4-8 4-8 11h16c0-7-8-7-8-11zM6 42h20v3H6zm47 0h20v3H53zM8 46h16v21H8zm47 0h16v21H55zM5 60h69v10H5zm-3 12h75v3H2z"/>
+<path d="M23 52h4v3h4v-3h4v3h8v-3h4v3h4v-3h5v16H23z"/>
+</g>
+<g fill="#15110f"><path id="window" d="M31 49v-6q0-2 2-3 2 1 2 3v6z"/><use href="#window" x="6"/><use href="#window" x="12"/><path d="M12 56v-5l2-2 2 2v5zm6 0v-5l2-2 2 2v5zm40 0v-5l2-2 2 2v5zm6 0v-5l2-2 2 2v5zM34 70v-6q0-4 5-7 6 3 6 7v6zM5 61h19v2H5zm50 0h19v2H55z"/></g></svg>

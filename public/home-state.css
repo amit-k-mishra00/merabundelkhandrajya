@@ -1002,7 +1002,7 @@ body.page-home .priorities > .wrap{
   nav.nav-mega .nav-drop:hover .nav-menu,
   nav.nav-mega .nav-drop:focus-within .nav-menu{display:grid}
   nav.nav-mega .nav-drop > summary{cursor:default}
-  html{scroll-padding-top:max(var(--head),7.5rem)}
+  html{scroll-padding-top:max(var(--head),11.5rem)}
 }
 
 /* ——— Homepage body: warm cream, not ink void ——— */

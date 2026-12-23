@@ -54,6 +54,12 @@
   if (isSubpage) {
     const wa = $('#whatsapp')
     if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(shareText + '\n' + url)
+    const fb = $('#facebook')
+    if (fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url || 'https://bundelkhandswarajya.in/')
+    const tw = $('#twitter')
+    if (tw) tw.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText)
+    const li = $('#linkedin')
+    if (li) li.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url || 'https://bundelkhandswarajya.in/')
     const copyBtn = $('#copy-link')
     if (copyBtn) copyBtn.onclick = () => copy(url)
     $$('[data-popup]').forEach(btn => {

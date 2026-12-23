@@ -1,7 +1,4 @@
 # Bundelkhand Swarajya
-
-GitHub पर कोड और अपने डोमेन पर प्रकाशन के चरण [DEPLOY.md](DEPLOY.md) में हैं। संक्षेप: repo `bundelkhand-swarajya`, होस्ट Vercel (Framework: Other), डोमेन Vercel Domains पर। GitHub Pages `/api` रूट नहीं चलाता।
-
 ## Vercel पर चलाएँ
 
 इस फ़ोल्डर को Vercel में प्रोजेक्ट की root directory रखें। Framework Preset में Other चुनें। वेबसाइट सादे HTML, CSS और JavaScript का उपयोग करती है। प्रोजेक्ट में public/ में वेबसाइट और api/ में AI का सर्वर फ़ंक्शन है।

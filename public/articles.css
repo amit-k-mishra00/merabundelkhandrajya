@@ -1,20 +1,17 @@
-/* Shared article pages — bhagwa + swaraj green */
+/* Shared article pages — restored Janta Party ink, paper and ember */
+body.page-article{background:var(--ink,#171310);color:var(--paper,#f9efda)}
 .page-article .subhero{
-  background:linear-gradient(180deg,var(--bhagwa,#FF9933) 0%,#e88920 38%,var(--navy,#0B1F33) 38.1%,var(--navy-soft,#132a42) 100%);
+  background:#14110e;
   color:#fff;
   padding:clamp(48px,8vw,88px) 0 56px;
   position:relative;
 }
-.page-article .subhero::after{
-  content:'';position:absolute;left:0;right:0;bottom:0;height:10px;
-  background:var(--swaraj-green,#138808);
-}
-.page-article .subhero .eyebrow{color:#fff6e0}
-.page-article .subhero h1{color:#fff;max-width:22ch}
-.page-article .subhero p{color:#ffe8c8;max-width:48ch}
+.page-article .subhero .eyebrow{color:var(--ember,#ff641f)}
+.page-article .subhero h1{color:var(--cream,#fff1d5);max-width:22ch}
+.page-article .subhero p{color:#e8d8c6;max-width:48ch}
 .article-shell{
-  background:linear-gradient(180deg,#FFFEF9 0%,#F7F4EF 55%,#F3FAF4 100%);
-  color:var(--navy,#0B1F33);
+  background:var(--paper,#f9efda);
+  color:var(--ink,#171310);
   padding:clamp(36px,5vw,72px) 0 80px;
 }
 .article-body{
@@ -105,4 +102,16 @@
 .migration-table tr:nth-child(even) td{background:rgba(19,136,8,.06)}
 .article-questions p{
   font-weight:700;color:#4a2010;margin-bottom:.65rem;
+}
+.vikram-article{
+  margin-top:3rem;
+  padding-top:2rem;
+  border-top:3px solid transparent;
+  border-image:linear-gradient(90deg,var(--bhagwa,#FF9933),var(--swaraj-green,#138808)) 1;
+}
+.vikram-article .article-title-block{margin-bottom:1.2rem}
+.vikram-article h3{
+  font-size:clamp(1.35rem,2.4vw,1.8rem);
+  color:#1a120c;
+  margin:1.6rem 0 .8rem;
 }

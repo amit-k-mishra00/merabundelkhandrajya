@@ -1,20 +1,27 @@
 'use strict'
-/* function (not const) so this can load after app-nav.js without "Identifier '$' has already been declared" */
-function $(s){ return document.querySelector(s) }
-function $$(s){ return [...document.querySelectorAll(s)] }
-/* Mobile menu + chrome: app-nav.js */
-const links = $$('#nav a').filter(a => a.hash && a.hash.startsWith('#') && $(a.hash))
-const anchors = links.map(a => $(a.hash))
+const $ = s => document.querySelector(s)
+const $$ = s => [...document.querySelectorAll(s)]
+const menu = $('#menu')
+const nav = $('#nav')
+function toggleMenu(open) {
+  menu.setAttribute('aria-expanded', open)
+  menu.setAttribute('aria-label', open ? 'मेन्यू बंद करें' : 'मेन्यू खोलें')
+  nav.classList.toggle('open',open)
+}
+menu.onclick = () => toggleMenu(!nav.classList.contains('open'))
+document.addEventListener('click', e => { if(!menu.contains(e.target))toggleMenu(false) })
+document.addEventListener('keydown', e => { if(e.key==='Escape' && nav.classList.contains('open')){toggleMenu(false);menu.focus()} })
+const links = $$('#nav a')
+const anchors = links.map(a=>a.hash && a.getAttribute('href').startsWith('#') ? $(a.hash) : null)
 let previous,scheduled
 function updateNav(){
   scheduled=false
-  if(!anchors.length)return
-  const active=anchors.filter(el=>el.getBoundingClientRect().top<innerHeight*.4).pop()||anchors[0]
-  if(previous===active)return
+  const active=anchors.filter(el=>el && el.getBoundingClientRect().top<innerHeight*.4).pop()||anchors.find(Boolean)
+  if(!active || previous===active)return
   previous=active
   links.forEach(link=>{
     if(link.hash==='#'+active.id)link.setAttribute('aria-current','location')
-    else link.removeAttribute('aria-current')
+    else if(link.getAttribute('href').startsWith('#')) link.removeAttribute('aria-current')
   })
 }
 window.addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(updateNav)}},{passive:true})
@@ -63,15 +70,15 @@ async function copy(value){
   }
   notify('कॉपी हो गया')
 }
-$('#copy-song').onclick=()=>copy('बुन्देलखण्ड पुकारे\nबुंदेलखण्ड स्वराज्य\n\n'+$$('#lyrics div').map(verse=>verse.innerText.trim()).join('\n\n'))
+$('#copy-song').onclick=()=>copy('बुन्देलखण्ड पुकारे\nबुंदेलखण्ड जनता पार्टी\n\n'+$$('#lyrics div').map(verse=>verse.innerText.trim()).join('\n\n'))
 const url=location.protocol==='file:' ? '' : location.origin+location.pathname
-const message='अपनी माटी, अपना राज्य! समर्थन करें दबाकर बुन्देलखण्ड राज्य निर्माण आंदोलन में जुड़ें।'
+const message='अपनी माटी, अपना राज्य! एक संकल्प अपने स्वराज्य के निर्माण का!\nबुंदेलखण्ड जनता पार्टी'
+$('#whatsapp').href='https://wa.me/?text='+encodeURIComponent(message+'\n'+url)
 $('#copy-link').onclick=()=>copy(url)
 if(navigator.share){
   $('#share-device').hidden=false
   $('#share-device').onclick=async()=>{
-    const text=window.Prachar?window.Prachar.text():message+'\n'+url
-    try{await navigator.share({title:document.title,text,url})}
+    try{await navigator.share({title:document.title,text:message,url})}
     catch(e){if(e.name!=='AbortError')notify('आप लिंक कॉपी कर सकते हैं।')}
   }
 }
@@ -83,69 +90,39 @@ let lastBlob, renderId=0
 const ctx=canvas.getContext('2d')
 const download=$('#download')
 const posterArt=new Image()
-let readySrc=''
+let ready
 async function drawPoster(){
   const current=++renderId
   download.removeAttribute('href')
+  if(!ready){
+    posterArt.src='assets/movement.webp'
+    ready=Promise.all([posterArt.decode(),document.fonts.load('700 90px Eczar','बुन्देलखण्ड'),document.fonts.load('700 42px Noto','अधिकार')])
+  }
+  try{await ready}catch{ready=null;notify('चित्र लोड नहीं हुआ। दोबारा प्रयास करें।');return}
   const district=$('#district').value
-  const artMap=window.BK_DISTRICT_ART||{}
-  const artFile=artMap[district]||'rally.webp'
-  const artSrc='assets/'+artFile
-  try{
-    if(readySrc!==artSrc){
-      posterArt.src=artSrc
-      await Promise.all([posterArt.decode(),document.fonts.load('700 90px Eczar','बुन्देलखण्ड'),document.fonts.load('700 42px Noto','अधिकार')])
-      readySrc=artSrc
-    }
-  }catch{readySrc='';notify('चित्र लोड नहीं हुआ। दोबारा प्रयास करें।');return}
-  if(current!==renderId)return
-  const cream='#fff1d7',orange='#ff641f',navy='#0B1F33',emerald='#0F6B4C'
-  ctx.fillStyle=navy
+  const cream='#fff1d7',orange='#ff641f'
+  ctx.fillStyle='#191310'
   ctx.fillRect(0,0,1080,1350)
-  /* Cover-draw district photo uniquely per district */
-  const iw=posterArt.naturalWidth||1417,ih=posterArt.naturalHeight||809
-  const targetH=640,scale=Math.max(1080/iw,targetH/ih)
-  const dw=iw*scale,dh=ih*scale
-  ctx.drawImage(posterArt,(1080-dw)/2,0,dw,dh)
-  const shade=ctx.createLinearGradient(0,420,0,640)
-  shade.addColorStop(0,'rgba(11,31,51,0)');shade.addColorStop(1,navy)
+  ctx.drawImage(posterArt,525,0,1417,809,0,0,1080,617)
+  const shade=ctx.createLinearGradient(0,490,0,620)
+  shade.addColorStop(0,'rgba(25,19,16,0)');shade.addColorStop(1,'#191310')
   ctx.fillStyle=shade
-  ctx.fillRect(0,420,1080,220)
-  /* Accent bar — saffron / green brand */
-  ctx.fillStyle=orange;ctx.fillRect(0,0,1080,10)
-  ctx.fillStyle=emerald;ctx.fillRect(0,10,1080,6)
+  ctx.fillRect(0,490,1080,132)
   ctx.textAlign='center'
   function line(t,y,size,color=cream,family='Eczar'){
     ctx.font='700 '+size+'px '+family+', sans-serif'
     ctx.fillStyle=color
     ctx.fillText(t,540,y,1000)
   }
-  const hiTagline={
-    'झाँसी':'वीरभूमि · किला और गौरव',
-    'निवाड़ी':'ओरछा · बेतवा किनारे',
-    'महोबा':'आल्हा-ऊदल की धरा',
-    'चित्रकूट':'श्रद्धा और वनस्थली',
-    'पन्ना':'हीरा और जंगल',
-    'सागर':'लाखा बंजारा · शिक्षा नगर',
-    'छतरपुर':'खजुराहो द्वार',
-    'बाँदा':'कालिंजर की पहाड़ियाँ',
-    'जालौन':'कालपी काग़ज़ · खेती',
-    'हमीरपुर':'केन–बेतवा · सिंचाई',
-    'ललितपुर':'देवगढ़ शिल्प',
-    'दतिया':'सात मंज़िला महल',
-    'टीकमगढ़':'कुण्डेश्वर · केशव',
-    'दमोह':'सिंगौरगढ़ स्मृति'
-  }
-  line(district?district+' की आवाज़':'बुन्देलखण्ड की आवाज़',690,48,orange,'Noto')
-  if(district&&hiTagline[district]) line(hiTagline[district],748,34,cream,'Noto')
-  line('अपनी माटी, अपना राज्य!',840,92)
-  line('बुन्देलखण्ड राज्य हमारा गौरव, हमारा अभिमान,',938,40,cream,'Noto')
-  line('हमारा हक अधिकार, हमारा विकास एवं हमारी पहचान है!',1000,40,cream,'Noto')
-  line(district?district+' · Bundelkhand Swarajya':'Bundelkhand Swarajya',1080,44,orange,'Noto')
-  ctx.fillStyle=orange;ctx.fillRect(80,1120,920,4)
-  line('बुंदेलखण्ड स्वराज्य',1210,64)
-  line('Discover · Support · Share',1268,34,cream,'Noto')
-  line('एक संकल्प अपने स्वराज्य के निर्माण का!',1320,30,cream,'Noto')
+  line(district?district+' की आवाज़':'बुन्देलखण्ड की आवाज़',654,46,orange,'Noto')
+  line('अपनी माटी, अपना राज्य!',800,98)
+  line('बुन्देलखण्ड राज्य हमारा गौरव, हमारा अभिमान,',898,42,cream,'Noto')
+  line('हमारा हक अधिकार, हमारा विकास एवं हमारी पहचान है!',964,42,cream,'Noto')
+  line('जो सपना नही एक दिन हकीकत होगा!',1045,50,orange)
+  ctx.fillStyle=orange;ctx.fillRect(80,1094,920,4)
+  line('बुंदेलखण्ड जनता पार्टी',1196,68)
+  line('Bundelkhand Janta Party',1251,37,orange,'Arial')
+  line('एक संकल्प अपने स्वराज्य के निर्माण का!',1313,32,cream,'Noto')
   canvas.toBlob(blob=>{
     if(current!==renderId)return
     if(!blob){notify('चित्र तैयार नहीं हुआ। फिर से कोशिश करें।');return}
@@ -153,7 +130,7 @@ async function drawPoster(){
     lastBlob=URL.createObjectURL(blob)
     $('#preview').src=lastBlob
     download.href=lastBlob
-    download.download='Bundelkhand-Swarajya-'+(district||'Sankalp')+'.jpg'
+    download.download='Bundelkhand-Janta-Party-'+(district||'Sankalp')+'.jpg'
   },'image/jpeg',.94)
 }
 $('#district').onchange=drawPoster
@@ -179,7 +156,6 @@ $$('dialog').forEach(popup=>{
   const frames=$$('.frame')
   const dots=$('.story-dots')
   const toggle=$('.story-toggle')
-  if(!root||!frames.length||!dots||!toggle)return
   let current=0, paused=motion.matches, visible=false, timer, start=null
   let animations=[]
   function load(i){

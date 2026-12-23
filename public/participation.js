@@ -221,7 +221,10 @@
 <button type="button" data-share-native hidden><svg aria-hidden="true"><use href="#share"/></svg>शेयर</button>
 <a data-share-wa href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
 <a data-share-fb href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#fb"/></svg>Facebook</a>
+<button type="button" data-share-ig>Instagram</button>
+<button type="button" data-share-yt>YouTube</button>
 <a data-share-x href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#x"/></svg>X</a>
+<a data-share-li href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#in"/></svg>LinkedIn</a>
 <button type="button" data-share-copy><svg aria-hidden="true"><use href="#copy"/></svg>लिंक कॉपी</button>
 </div>
 </div>
@@ -307,14 +310,23 @@
       })
     }
 
-    const url = siteUrl()
-    const text = shareText() + (url ? '\n' + url : '')
+    const url = siteUrl() || 'https://bundelkhandswarajya.in/'
     const wa = dlg.querySelector('[data-share-wa]')
     const fb = dlg.querySelector('[data-share-fb]')
     const x = dlg.querySelector('[data-share-x]')
-    if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(text)
-    if (fb && url) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url)
-    if (x) x.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text)
+    const li = dlg.querySelector('[data-share-li]')
+    if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(shareText())
+    if (fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url)
+    if (x) x.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText())
+    if (li) li.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url)
+    dlg.querySelector('[data-share-ig]')?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(shareText() + (url ? '\n' + url : '')) } catch {}
+      window.notify?.('कैप्शन कॉपी हो गया — Instagram में पेस्ट करें')
+    })
+    dlg.querySelector('[data-share-yt]')?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(shareText() + (url ? '\n' + url : '')) } catch {}
+      window.notify?.('लिंक कॉपी हो गया — YouTube पर विवरण में पेस्ट करें')
+    })
 
     dlg.querySelector('[data-share-copy]')?.addEventListener('click', async () => {
       const link = siteUrl()

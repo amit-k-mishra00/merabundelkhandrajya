@@ -1,4 +1,6 @@
 'use strict'
+/* IIFE: app.js already declares function notify, which would abort this file on the home page. */
+;(() => {
 const VOICE_KEY = 'bjp-voice-choice'
 const JOIN_KEY = 'bjp-join'
 const MISSED_KEY = 'bjp-missed-call'
@@ -34,6 +36,10 @@ window.Prachar = {
   telegram() {
     const url = campaignUrl()
     return 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(campaignLine)
+  },
+  linkedin() {
+    const url = campaignUrl() || 'https://bundelkhandswarajya.in/'
+    return 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url)
   }
 }
 
@@ -156,10 +162,12 @@ function refreshPracharLinks() {
   const fb = document.getElementById('facebook')
   const tw = document.getElementById('twitter')
   const tg = document.getElementById('telegram')
+  const li = document.getElementById('linkedin')
   if (wa) wa.href = window.Prachar.whatsapp()
   if (fb) fb.href = window.Prachar.facebook()
   if (tw) tw.href = window.Prachar.twitter()
   if (tg) tg.href = window.Prachar.telegram()
+  if (li) li.href = window.Prachar.linkedin()
   document.querySelectorAll('[data-prachar=wa]').forEach(a => { a.href = window.Prachar.whatsapp() })
   document.querySelectorAll('[data-prachar=fb]').forEach(a => { a.href = window.Prachar.facebook() })
 }
@@ -710,9 +718,18 @@ async function loadPollListPage() {
       root.append(sec)
     })
     wirePollWidgets()
+    restoreHashTarget()
+    setTimeout(restoreHashTarget, 900)
   } catch {
     root.textContent = uiLang() === 'en' ? 'Could not load polls.' : 'सर्वे लोड नहीं हो सके।'
+    restoreHashTarget()
   }
+}
+
+function restoreHashTarget() {
+  const id = decodeURIComponent((location.hash || '').replace(/^#/, ''))
+  if (!id) return
+  document.getElementById(id)?.scrollIntoView({ block: 'start' })
 }
 
 function wireVoice() {
@@ -736,3 +753,4 @@ document.addEventListener('bjp-lang-change', () => {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireVoice)
 else wireVoice()
+})()
